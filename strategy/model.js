@@ -9,7 +9,7 @@
     acc: { name: 'Acceleration', target: 3000, band: 75, rate: 0.85, engage: 2200,
       intent: 'Let the engine build speed before driving, then respond quickly.' },
     hill: { name: 'Hill climb', target: 2850, band: 150, rate: 0.48, engage: 2000,
-      intent: 'Favor pulling power when the engine slows under load.' },
+      intent: 'Use lower gearing when the engine slows under load.' },
     end: { name: 'Endurance', target: 2600, band: 250, rate: 0.22, engage: 1800,
       intent: 'Start driving earlier and make gentler corrections.' }
   };
@@ -56,7 +56,28 @@
     }
     return { samples, engagementTime, totalMovement, mode, course };
   }
-  const api = { DT, DURATION, LIMITS, MODES, COURSES, simulate };
+  // Exact open-belt geometry at a representative fixed center distance.
+  function pulleyGeometry(ratio) {
+    const center = 232, length = 2*center + 90*Math.PI;
+    let lo = 0, hi = center/(Math.max(1,ratio)*1.001);
+    for (let i=0;i<40;i++) {
+      const r1 = (lo+hi)/2, r2 = ratio*r1, d = r2-r1;
+      const belt = 2*Math.sqrt(center*center-d*d) +
+        Math.PI*(r1+r2) + 2*d*Math.asin(d/center);
+      if (belt > length) hi = r1; else lo = r1;
+    }
+    const r1 = (lo+hi)/2;
+    return { r1, r2: ratio*r1, center, length };
+  }
+  function summarize(result) {
+    let shiftingTime = 0;
+    for (let i=1;i<result.samples.length;i++) {
+      if (Math.abs(result.samples[i].ratio-result.samples[i-1].ratio)>1e-10)
+        shiftingTime += DT;
+    }
+    return { engagementTime: result.engagementTime, shiftingTime };
+  }
+  const api = { DT, DURATION, LIMITS, MODES, COURSES, simulate, pulleyGeometry, summarize };
   if (typeof module !== 'undefined') module.exports = api;
   else root.StrategyModel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
