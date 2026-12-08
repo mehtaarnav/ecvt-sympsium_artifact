@@ -88,8 +88,10 @@
     let rr=M.road(o.s);
     objects.push({x:rr.x-rr.ty*o.y,y:rr.y+rr.tx*o.y,z:rr.z,r:o.r,h:o.h,rock:true,i})}
 
+  const extraGravel=M.gravelStones.map((o,i)=>{const r=M.road(o.s);return {...o,x:r.x-r.ty*o.y,y:r.y+r.tx*o.y,z:r.z,rock:true,i:i+10000}});
   function view(q,dt,contest=null){
     const {g,w,h}=canvas($(contest?'raceWorld':'world'));
+    const surface=contest?.surface||'dry',mud=surface==='mud',gravelSurface=surface==='gravel';
     let road=M.road(q.s),a=road.heading,da=Math.atan2(Math.sin(a-cameraAngle),Math.cos(a-cameraAngle));
     cameraAngle+=da*Math.min(1,dt*4);
     let f=[Math.cos(cameraAngle),Math.sin(cameraAngle),0],side=[-f[1],f[0],0],base=[road.x,road.y,road.z];
@@ -117,8 +119,8 @@
       path(g,v,fill,stroke)}
     // Uniform natural light; hills, the ground plane and the road use the same restrained palette.
     let ground=g.createLinearGradient(0,0,0,h);
-    ground.addColorStop(0,'#e1ddc9');
-    ground.addColorStop(1,'#c9c1a7');
+    ground.addColorStop(0,mud?'#b9c0a9':gravelSurface?'#d4d3c5':'#e1ddc9');
+    ground.addColorStop(1,mud?'#8a8a68':gravelSurface?'#b8b5a8':'#c9c1a7');
     g.fillStyle=ground;
     g.fillRect(0,0,w,h);
 
@@ -126,14 +128,25 @@
     let visible=roadmesh.map(r=>({r,z:dot(sub([r.center[0],r.center[1],0],cam),forward)})).filter(x=>x.z>.7&&x.z<85).sort((a,b)=>b.z-a.z);
     for(let {r,z} of visible){
       let p=r.pts,mid=M.road(r.s+.32),c=M.rough(r.s)>.2?'#aaa397':'#b6a288';
+      const wet=M.terrain(r.s+.32,surface).wet;
+      if(mud)c=wet>.7?'#574438':wet>.25?'#745c47':'#8f765c';
+      if(gravelSurface)c=Math.floor(r.s*2)%2?'#9c988d':'#a5a095';
       let wide=p.map((a,i)=>[a[0]+mid.ty*(i===0||i===3?1:-1)*.45,a[1]-mid.tx*(i===0||i===3?1:-1)*.45,a[2]-.025]);
       for(let sig of [-1,1]){
         let outer=8.5,inner=2.7,aa=M.road(r.s),bb=M.road(r.s+.65);
         let f=(v,d,z)=>[v.x-v.ty*sig*d,v.y+v.tx*sig*d,z];
-        let color=(Math.floor(r.s/2)%2)?'#cfc7ad':'#d0c8ae';
+        let color=mud?(Math.floor(r.s/2)%2?'#8e8d70':'#969579'):(Math.floor(r.s/2)%2)?'#cfc7ad':'#d0c8ae';
         zpoly([f(aa,inner,aa.z-.03),f(bb,inner,bb.z-.03),f(bb,outer,bb.z*.24-.055),f(aa,outer,aa.z*.24-.055)],color)}zpoly(wide,'#a99b80');
       zpoly(p,c);
-      if(M.rough(r.s)<.15){
+      if(mud&&wet>.45){
+        const aa=M.road(r.s),bb=M.road(r.s+.65),edge=(v,d)=>[v.x-v.ty*d,v.y+v.tx*d,v.z+.008];
+        for(const lane of [-1,1]){
+          const d=lane*.82+.10*Math.sin(r.s*.7),w=.12+.19*wet;
+          zpoly([edge(aa,d-w),edge(aa,d+w),edge(bb,d+w),edge(bb,d-w)],wet>.8?'#716e60':'#655347');
+          if(wet>.8&&Math.floor(r.s*3)%4===0)zpoly([edge(aa,d-w*.7),edge(aa,d+w*.3),edge(bb,d+w*.3),edge(bb,d-w*.7)],'#a1aca760');
+        }
+      }
+      if(M.rough(r.s)<.15&&!mud){
         let aa=M.road(r.s),bb=M.road(r.s+.65);
         for(let side of [-1,1]){
           let ruts=(v,d)=>[v.x-v.ty*d,v.y+v.tx*d,v.z+.005];
@@ -166,10 +179,10 @@
       let v=project(p);
       if(v&&v[2]<21&&v[0]>0&&v[0]<w&&v[1]>0&&v[1]<h){
         let size=Math.max(.65,Math.min(3.6,(.013+.018*p[3])*focal/v[2]));
-        g.fillStyle=p[3]>.5?'#7f70594f':'#e4d2b66b';
+        g.fillStyle=mud?(p[3]>.5?'#37291f55':'#99816c44'):gravelSurface?(p[3]>.5?'#5a585566':'#e5e1d888'):p[3]>.5?'#7f70594f':'#e4d2b66b';
         g.fillRect(v[0],v[1],size*1.5,size*.65)}}
     // Rocks and tufts are stationary world features, giving a clear sense of speed.
-    let ob=objects.map(o=>({...o,p:project([o.x,o.y,o.z])})).filter(o=>o.p&&o.p[2]<50&&o.p[0]>-50&&o.p[0]<w+50&&o.p[1]>0&&o.p[1]<h+40).sort((a,b)=>b.p[2]-a.p[2]);
+    let ob=(gravelSurface?objects.concat(extraGravel):objects).map(o=>({...o,p:project([o.x,o.y,o.z])})).filter(o=>o.p&&o.p[2]<50&&o.p[0]>-50&&o.p[0]<w+50&&o.p[1]>0&&o.p[1]<h+40).sort((a,b)=>b.p[2]-a.p[2]);
     for(let o of ob){
       let p=o.p,r=Math.max(1,o.r*focal/p[2]);
       if(o.rock){
@@ -192,7 +205,7 @@
       // Vehicle local coordinates: x forward, y left, z up. Procedural reconstruction, CAD hardpoint-derived track only.
       const t=[road.tx,road.ty,0],l=[-road.ty,road.tx,0];
       let halfWB=P.wheelbase/2,basePitch=Math.atan(road.grade),dx=halfWB*Math.cos(basePitch);
-      let zfl=M.wheelHeight(q.s+dx,1,P.track),zfr=M.wheelHeight(q.s+dx,-1,P.track),zrl=M.wheelHeight(q.s-dx,1,P.rearTrack),zrr=M.wheelHeight(q.s-dx,-1,P.rearTrack);
+      let zfl=M.wheelHeight(q.s+dx,1,P.track,surface),zfr=M.wheelHeight(q.s+dx,-1,P.track,surface),zrl=M.wheelHeight(q.s-dx,1,P.rearTrack,surface),zrr=M.wheelHeight(q.s-dx,-1,P.rearTrack,surface);
       let frontZ=(zfl+zfr)/2,rearZ=(zrl+zrr)/2,pitch=Math.atan2(frontZ-rearZ,2*dx)-M.clamp(q.a*.007,-.035,.035),roll=Math.atan2((zfl+zrl-zfr-zrr)/2,(P.track+P.rearTrack)/2)*.46,cz=(frontZ+rearZ)/2+P.radius/Math.cos(basePitch);
 
       function local(p,body=true){
@@ -229,7 +242,7 @@
         [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]].forEach((ids,i)=>face(ids.map(j=>ps[j]),colors[i%colors.length],'#383838'))}
 
       function wheel(x,y,sign,front){
-        let s=q.s+x*Math.cos(basePitch),wh=M.wheelHeight(s,sign,front?P.track:P.rearTrack),center=local([x,y,0],false);
+        let s=q.s+x*Math.cos(basePitch),wh=M.wheelHeight(s,sign,front?P.track:P.rearTrack,surface),center=local([x,y,0],false);
         center[2]=wh+P.radius/Math.cos(basePitch);
         let angle=front?M.clamp(Math.atan(P.wheelbase*M.curvature(q.s)),-.42,.42):0,ax=add(mul(l,Math.cos(angle)),mul(t,-Math.sin(angle))),rad=add(mul([t[0]*Math.cos(basePitch),t[1]*Math.cos(basePitch),Math.sin(basePitch)],Math.cos(angle)),mul(l,Math.sin(angle))),r=.28,half=.105;
         let normal=norm(cross(rad,ax));
@@ -307,7 +320,7 @@
           let p=project(pp);
           if(p){
             let r=(.03+age*.14)*focal/p[2];
-            circle(g,p[0],p[1],r,`rgba(176,151,114,${.11*(1-age)*Math.min(1,q.v/4)})`)}}}
+            circle(g,p[0],p[1],r,mud?`rgba(75,53,35,${.30*(1-age)*Math.min(1,q.v/4)*M.terrain(q.s,surface).wet})`:gravelSurface?`rgba(158,155,144,${.15*(1-age)*Math.min(1,q.v/4)})`:`rgba(176,151,114,${.11*(1-age)*Math.min(1,q.v/4)})`)}}}
 
       for(let x of [-P.wheelbase/2,P.wheelbase/2])for(let sig of [-1,1])wheel(x,sig*(x>0?P.track:P.rearTrack)/2,sig,x>0);
 
@@ -732,7 +745,7 @@
 
   let race=null,runNumber=0;
   const strategyUI=()=>Boolean($('strategyPanel'));
-  const labels=z=>z.strategy?['YOU','DR27']:['DR27','MOODOO'];
+  const labels=z=>z.strategy?['YOU',z.opponent?'CHAMPION':'DR27']:['DR27','MOODOO'];
   function updateMode(){
     if(!strategyUI())return;
     const strategy=Boolean(race?.strategy),ready=Boolean(race?.ready);
@@ -742,9 +755,9 @@
     $('raceTitle').textContent=strategy?'YOU / DR27':'DR27 / MOODOO';
     $('raceSubtitle').textContent=strategy?'Race 1 · Same car, different strategy':'Race 2 · Electronic vs. mechanical CVT';
     $('teamName0').textContent=strategy?'YOU':'DR27';
-    $('teamName1').textContent=strategy?'DR27':'MOODOO';
+    $('teamName1').textContent=strategy?(race?.opponent?'CHAMPION':'DR27'):'MOODOO';
     $('teamType0').textContent=strategy?'Your eCVT strategy':'Electronic CVT';
-    $('teamType1').textContent=strategy?'Reference eCVT':'Mechanical CVT';
+    $('teamType1').textContent=strategy?(race?.opponent?'Saved strategy':'Reference eCVT'):'Mechanical CVT';
     $('raceSwitch').textContent=strategy?'Race 2':'Race 1';
     $('raceFast').hidden=!strategy||ready;
     $('raceInstant').hidden=!strategy||ready;
@@ -770,10 +783,12 @@
     cars[1].tune={mass:.72,spring:79.89,helix:40};
     showRace(cars,condition);
   }
-  function startStrategy(settings,course,surface,ready=false){
+  function startStrategy(settings,course,surface,ready=false,opponent=null){
     const S=window.StrategyRace,condition=S.SURFACES[surface];
-    const cars=S.createCars(S.normalize(settings),condition);
+    const cars=S.createCars(S.normalize(settings),condition,surface,opponent);
     showRace(cars,condition,{strategy:true,ready,course,surface,distance:S.COURSES[course].distance});
+    race.opponent=opponent;
+    updateMode();
   }
   function endRace(){
     race=null;
@@ -845,7 +860,7 @@
     if(gate!==undefined){
       let x=crossing(z.hist[0],gate),y=crossing(z.hist[1],gate);
       $('raceSplit').textContent=(z.strategy?Math.round(gate)+' m':'Split '+(gate===54?'1':gate===157?'2':'3'))+' · '+labels(z)[x<=y?0:1]+' −'+Math.abs(x-y).toFixed(2)+' s';
-    }$('raceCondition').textContent=z.condition<1?'Loose surface':z.condition>1?'Firm surface':'Dry surface';
+    }$('raceCondition').textContent=z.strategy?M.terrainNames[z.surface]:z.condition<1?'Loose surface':z.condition>1?'Firm surface':'Dry surface';
     $('raceGap').textContent=z.ready||z.clock<0?'—':(ended&&!replaying&&z.finish.every(v=>v!==null)?Math.abs(z.finish[0]-z.finish[1]):Math.max(0,cars[1-leader].t-crossing(z.hist[leader],cars[1-leader].total))).toFixed(2)+' s';
     for(let i=0;i<2;i++){
       let c=cars[i];
@@ -879,7 +894,7 @@
             const b=crossing(z.hist[1],end)-crossing(z.hist[1],start);
             splits.push({start,end,delta:a-b});
           }
-          window.dispatchEvent(new CustomEvent('strategy-finish',{detail:{course:z.course,surface:z.surface,finish:[...z.finish],splits}}));
+          window.dispatchEvent(new CustomEvent('strategy-finish',{detail:{course:z.course,surface:z.surface,finish:[...z.finish],splits,opponent:!!z.opponent}}));
         }
       }
     }

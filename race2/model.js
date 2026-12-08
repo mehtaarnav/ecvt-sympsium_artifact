@@ -78,7 +78,23 @@
     let s=158+i*.47,y=(i%2?1:-1)*(.67+(rnd(i*11)-.5)*.30),r=.13+.09*rnd(i*13+1),h=.045+.045*rnd(i*13+2);
     stones.push({s,y,r,h})}
 
-  function wheelHeight(s,side,track=P.track){
+  // Representative terrain, not measured soil data. Mud is concentrated on
+  // flatter ground; the steep ramp remains wet compacted dirt.
+  const terrainNames={dry:'Dry dirt',gravel:'Loose gravel',mud:'Wet mud'};
+  function terrain(s,surface){
+    if(surface==='gravel')return {mu:.84,extraRoll:.025,wet:0,gravel:1};
+    if(surface==='mud'){
+      const wet=Math.max(patch(s,10,15,1),patch(s,68,23,1),patch(s,116,42,1),patch(s,183,22,1));
+      return {mu:.96-.27*wet,extraRoll:.018+.075*wet,wet,gravel:0};
+    }
+    return {mu:1,extraRoll:0,wet:0,gravel:0};
+  }
+  const gravelStones=[];
+  for(let i=0;i<Math.ceil(L/.36);i++){
+    const s=i*.36,y=(rnd(i*17+41)-.5)*4.1,r=.035+.055*rnd(i*17+42),h=.012+.024*rnd(i*17+43);
+    gravelStones.push({s,y,r,h});
+  }
+  function wheelHeight(s,side,track=P.track,surface='dry'){
     s=wrap(s);
     let y=side*track/2,bump=0;
     if(s>156&&s<196){
@@ -87,6 +103,14 @@
         if(dx>o.r+.13||dy>o.r)continue;
         let d=Math.hypot(dx/(o.r+.13),dy/o.r);
         if(d<1)bump=Math.max(bump,o.h*.5*(1+Math.cos(Math.PI*d)))}}
+    if(surface==='gravel'){
+      const i=Math.floor(s/.36);
+      for(let j=Math.max(0,i-1);j<=Math.min(gravelStones.length-1,i+1);j++){
+        const o=gravelStones[j],dx=Math.abs(s-o.s),dy=Math.max(0,Math.abs(y-o.y)-.09);
+        const d=Math.hypot(dx/(o.r+.13),dy/o.r);
+        if(d<1)bump=Math.max(bump,o.h*.5*(1+Math.cos(Math.PI*d)));
+      }
+    }
     return height(s)+bump}
 
   function road(s){
@@ -142,6 +166,8 @@
 
   function state(q,dt){
     let s=wrap(q.s),[gradient,k,target,roughness]=station(s),grade=Math.atan(gradient),v=q.v,ws=P.gear*v/P.radius,n=q.w*30/Math.PI,mu=(P.mu-.18*roughness)*q.condition;
+    const ground=q.surface&&q.surface!=='dry'?terrain(s,q.surface):null;
+    if(ground)mu*=ground.mu;
     let u=clamp(.24+(target-v)*.66,0,1),br=clamp((v-target-.25)*.46,0,1);
     if(s<4&&v<3)u=1;
     if(br>0)u=0;
@@ -193,7 +219,7 @@
 
     let Tsecondary=T*q.R,Twheel=Tsecondary*P.gear*P.efficiency;
 
-    let aero=.5*P.air*P.cda*v*v, roll=(P.crr+(P.roughCrr-P.crr)*roughness)*P.mass*G*Math.cos(grade)*Math.tanh(v/.15),hill=P.mass*G*Math.sin(grade),lat=P.mass*v*v*k,tractionMax=Math.sqrt(Math.max(0,(mu*P.mass*G*Math.cos(grade))**2-lat*lat)),drive=clamp(Twheel/P.radius,-tractionMax,tractionMax),brake=Math.min(br*P.mass*G*.58,Math.max(0,tractionMax-Math.abs(drive))),massEff=P.mass+4*P.wheelInertia/P.radius**2,acc=(drive-aero-roll-hill-brake)/massEff;
+    let aero=.5*P.air*P.cda*v*v, roll=(P.crr+(P.roughCrr-P.crr)*roughness+(ground?.extraRoll||0))*P.mass*G*Math.cos(grade)*Math.tanh(v/.15),hill=P.mass*G*Math.sin(grade),lat=P.mass*v*v*k,tractionMax=Math.sqrt(Math.max(0,(mu*P.mass*G*Math.cos(grade))**2-lat*lat)),drive=clamp(Twheel/P.radius,-tractionMax,tractionMax),brake=Math.min(br*P.mass*G*.58,Math.max(0,tractionMax-Math.abs(drive))),massEff=P.mass+4*P.wheelInertia/P.radius**2,acc=(drive-aero-roll-hill-brake)/massEff;
     if(v<=0&&acc<0)acc=0;
 
     q.w=clamp(q.w+(Te-T)/P.engineInertia*dt,850*Math.PI/30,4300*Math.PI/30);
@@ -261,7 +287,7 @@
       if(lut[i]>=target)a=i;
       else b=i}
     return clamp(.9+.005*(a+(lut[a]-target)/(lut[a]-lut[b])),P.ratioMin,P.ratioMax)}
-  root.DR27={mechanicalForces,stroke,travelForRatio,ratioForTravel,P,curve,wp,points,knots,L,wrap,xy,road,curvature,sector,desired,height,rough,wheelHeight,stones,geometry,init,state,clamp,lerp,smooth};
+  root.DR27={mechanicalForces,stroke,travelForRatio,ratioForTravel,P,curve,wp,points,knots,L,wrap,xy,road,curvature,sector,desired,height,rough,wheelHeight,stones,gravelStones,terrain,terrainNames,geometry,init,state,clamp,lerp,smooth};
   if(typeof module!=='undefined')module.exports=root.DR27;
 
 })(typeof window!=='undefined'?window:globalThis);
