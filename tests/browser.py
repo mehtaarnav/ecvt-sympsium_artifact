@@ -1,6 +1,6 @@
 """Real browser regression: shared server, local fallback, championship, all surfaces, legacy race."""
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 BASE=os.environ.get("EXHIBIT_URL","http://127.0.0.1:8000").rstrip("/")
 with sync_playwright() as p:
@@ -18,16 +18,17 @@ with sync_playwright() as p:
         assert page.locator("#winner").inner_text()=="YOU wins"
         page.locator("#driverName").fill("Test"+str(width))
         page.locator("#saveScore").click()
-        page.wait_for_function("document.querySelector('#saveStatus').textContent.includes('Saved')")
+        expect(page.locator("#saveStatus")).to_contain_text("Saved",timeout=15000)
         assert "shared" in page.locator("#saveStatus").inner_text()
         page.locator("#raceBoard").click()
-        page.wait_for_function("document.querySelector('#boardRows').children.length>0")
+        expect(page.locator("#boardRows tr").first).to_be_visible()
         assert "Shared" in page.locator("#boardStatus").inner_text()
         assert page.locator("#qrPanel").is_visible()
-        page.wait_for_function("document.querySelector('#qrImage').naturalWidth>0")
+        expect(page.locator("#qrImage")).to_be_visible()
+        assert page.locator("#qrImage").evaluate("(img) => img.complete && img.naturalWidth>0")
         page.locator("#closeBoard").click()
         page.locator("#rematch").click()
-        assert page.locator("#challengeChampion").is_enabled()
+        expect(page.locator("#challengeChampion")).to_be_enabled()
         page.locator("#challengeChampion").click()
         page.locator("#raceInstant").click()
         assert "CHAMPION" in page.locator("#raceTitle").inner_text()
@@ -43,12 +44,12 @@ with sync_playwright() as p:
         page.locator("#courseChoice").select_option("championship")
         page.locator("#presetChoice").select_option("balanced")
         page.locator("#instantStart").click()
-        page.wait_for_function("document.querySelector('#bestResult').textContent.startsWith('Championship:')")
+        expect(page.locator("#bestResult")).to_contain_text("Championship:",timeout=15000)
         assert "Wet mud" in page.locator("#championshipResult").inner_text()
         assert page.locator("#saveResult").is_visible()
         page.locator("#driverName").fill("Champ"+str(width))
         page.locator("#saveScore").click()
-        page.wait_for_function("document.querySelector('#saveStatus').textContent.includes('Saved')")
+        expect(page.locator("#saveStatus")).to_contain_text("Saved",timeout=15000)
         assert "shared" in page.locator("#saveStatus").inner_text()
         page.locator("#rematch").click()
         page.locator("#courseChoice").select_option("circuit")
@@ -81,9 +82,9 @@ with sync_playwright() as p:
     page.locator("#instantStart").click()
     page.locator("#driverName").fill("Offline")
     page.locator("#saveScore").click()
-    page.wait_for_function("document.querySelector('#saveStatus').textContent.includes('device')")
+    expect(page.locator("#saveStatus")).to_contain_text("device")
     page.locator("#raceBoard").click()
-    page.wait_for_function("document.querySelector('#boardRows').textContent.includes('Offline')")
+    expect(page.locator("#boardRows")).to_contain_text("Offline")
     assert "Local" in page.locator("#boardStatus").inner_text()
     assert page.locator("#qrPanel").is_hidden()
     page.close()
