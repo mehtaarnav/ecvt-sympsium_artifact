@@ -1,0 +1,177 @@
+:root{--paper:#faf9f6;--ink:#151515;--red:#a71930;--rule:#c7c3b9}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+#exhibit{height:100dvh;display:grid;grid-template-rows:clamp(56px,7.5vh,84px) minmax(0,1fr);padding:0 2vw;max-width:2560px;margin:auto}
+header{display:flex;gap:1.25vw;align-items:center;border-bottom:2px solid var(--ink);white-space:nowrap}
+.brand{font-size:clamp(30px,3.4vw,65px);letter-spacing:-.07em;font-weight:900;color:var(--red);line-height:1}
+h1{font-size:clamp(20px,1.85vw,36px);letter-spacing:-.04em;margin:0;line-height:1.04}
+.school{font-size:clamp(13px,1.05vw,20px);margin-top:4px}
+.identity{margin-left:auto;text-align:right;font-weight:700;font-size:clamp(12px,1vw,19px);line-height:1.25}
+main{min-height:0;display:grid;grid-template-rows:minmax(0,.76fr) minmax(0,1.24fr)}
+.course{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34%);min-height:0;gap:1.3vw;padding:1vh 0;border-bottom:1.5px solid var(--ink)}
+.world{position:relative;min-height:0;overflow:hidden;background:#ded9c7}
+canvas{display:block;width:100%;height:100%}
+.sceneHead{position:absolute;left:1.1vw;top:1vh;line-height:1.05}
+.sceneHead b{display:block;font-size:clamp(23px,2.5vw,48px);letter-spacing:-.045em}
+.sceneHead span{display:block;font-size:clamp(16px,1.3vw,25px);font-weight:700;margin-top:5px}
+.trackside{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;gap:5px}
+.readTop{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:end;gap:10px}
+.readTop>div{min-width:0}
+.readTop label,.frow span,.foot label{font-size:clamp(14px,1.13vw,22px);display:block;line-height:1.1}
+.readTop b{display:block;margin-top:7px;font-size:clamp(25px,3vw,56px);line-height:1;letter-spacing:-.05em;white-space:nowrap}
+.readTop .speed b{font-size:clamp(43px,4.1vw,78px)}
+.readTop small{font-size:clamp(14px,1.1vw,21px);font-weight:600;letter-spacing:0}
+.courseMid{display:grid;grid-template-columns:.94fr 1.1fr;gap:12px;min-height:0;align-items:stretch}
+.map{min-height:0;position:relative}
+.lap{position:absolute;bottom:0;left:0;font-size:clamp(13px,1vw,20px);font-weight:700}
+.forces{display:grid;align-content:center;gap:clamp(4px,.7vh,10px);min-width:0}
+.frow{display:flex;justify-content:space-between;align-items:baseline;gap:6px;line-height:1.1}
+.frow b{font-size:clamp(15px,1.3vw,25px);white-space:nowrap}
+.frow:first-child b{color:var(--red)}
+.axles{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--rule);padding-top:5px}
+.axles>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:clamp(13px,1.02vw,20px)}
+.axles b{font-size:clamp(16px,1.4vw,27px);white-space:nowrap}
+.mechanics{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:1vh 0 1.15vh;gap:4px}
+.mechHead{display:grid;grid-template-columns:25% 48% 27%;align-items:center}
+.mhead{min-width:0}
+.mhead label{display:block;font-size:clamp(15px,1.2vw,23px);font-weight:700;line-height:1.1}
+.mhead b{display:inline-block;margin-top:6px;font-size:clamp(25px,2.8vw,53px);letter-spacing:-.04em;white-space:nowrap;line-height:1.04}
+.mhead small{font-size:clamp(14px,1.1vw,21px);font-weight:600;letter-spacing:0}
+.ratioHead{display:flex;justify-content:center;align-items:center;gap:1.2vw}
+.ratioHead .ratio b{margin-top:7px;font-size:clamp(40px,4.2vw,80px);color:var(--red);line-height:.98}
+.shiftDetail{font-size:clamp(12px,1.05vw,19px);margin-top:7px;font-weight:400;white-space:nowrap}
+.shiftDetail b{font:inherit;font-weight:700!important;margin:0!important;letter-spacing:0!important}
+.shift{font-size:clamp(15px,1.4vw,27px);font-weight:700;line-height:1.12;border-left:1px solid var(--rule);padding-left:1.1vw;max-width:44%}
+.gearHead{text-align:right}
+.mechanicalDrawing{min-height:0;position:relative}
+.foot{display:grid;grid-template-columns:25% 48% 27%;gap:0;align-items:start;border-top:1px solid var(--rule);padding-top:6px}
+.foot>div{min-width:0}
+.fgroup{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding-right:1.1vw}
+.fgroup b,.pulleyInfo b,.gearInfo b{font-size:clamp(19px,1.65vw,32px);white-space:nowrap;line-height:1.1;display:block;margin-top:2px;letter-spacing:-.025em}
+.pulleyInfo{display:grid;grid-template-columns:1fr .85fr 1fr;gap:8px;padding:0 .8vw}
+.pulleyInfo h2{font-size:clamp(16px,1.3vw,25px);margin:0 0 3px;line-height:1.1}
+.pulleyInfo>div:last-child{text-align:right}
+.pulleyInfo .beltStats{text-align:center}
+.beltStats b{font-size:clamp(17px,1.42vw,27px)}
+.beltStats label{font-size:clamp(13px,1.02vw,19px)}
+.beltStats div+div{margin-top:5px}
+.pulleyInfo span{display:block;font-size:clamp(14px,1.05vw,20px);line-height:1.2}
+.gearInfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:right}
+.gearInfo .wide{grid-column:1/-1;display:flex;justify-content:flex-end;gap:12px;align-items:baseline}
+.gearInfo .wide b{font-size:clamp(20px,1.85vw,35px)}
+.gearInfo .wide label{white-space:nowrap}
+.compact{display:none}
+
+@media(max-width:850px){#exhibit{padding:0 10px;grid-template-rows:54px minmax(0,1fr)}
+header{gap:8px;white-space:normal}
+.brand{font-size:32px}
+h1{font-size:17px}
+.school{font-size:10px}
+.identity{display:none}
+main{grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+.course{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 126px;gap:5px}
+.sceneHead{left:8px;top:7px}
+.sceneHead b{font-size:22px}
+.sceneHead span{font-size:13px}
+.trackside{grid-template-columns:1fr 1.4fr;grid-template-rows:1fr auto;gap:3px}
+.readTop{display:block;grid-row:1/3}
+.readTop label{font-size:11px}
+.readTop b{font-size:21px;margin-top:1px}
+.readTop .speed b{font-size:34px}
+.readTop small{font-size:11px}
+.readTop>div{display:inline-block;margin-right:5px}
+.courseMid{grid-template-columns:.8fr 1fr;gap:3px}
+.frow span,.frow b{font-size:10px}
+.forces{gap:3px}
+.lap{font-size:10px}
+.axles{padding-top:2px;gap:4px}
+.axles>div,.axles b{font-size:10px}
+.mechanics{grid-template-rows:auto minmax(0,1fr) auto;padding:5px 0;gap:2px}
+.mechHead{grid-template-columns:1fr 1.45fr .8fr;gap:4px}
+.mhead label{font-size:11px}
+.mhead b{display:inline-block;margin-top:6px;font-size:20px}
+.mhead small{font-size:11px}
+.ratioHead{gap:5px}
+.ratioHead .ratio b{margin-top:7px;font-size:29px}
+.shift{font-size:11px;padding-left:4px}
+.foot{grid-template-columns:1fr 1.45fr 1fr;gap:4px}
+.foot label,.pulleyInfo span{font-size:10px}
+.fgroup,.pulleyInfo,.gearInfo{display:block;padding:0}
+.pulleyInfo .beltStats{display:none}
+.fgroup>div,.pulleyInfo>div,.gearInfo>div{margin-bottom:3px}
+.fgroup b,.pulleyInfo b,.gearInfo b,.gearInfo .wide b{font-size:14px}
+.pulleyInfo h2{font-size:11px}
+.pulleyInfo>div:last-child,.gearInfo{text-align:left}
+.gearInfo .wide{display:block}
+.gearInfo .wide label{white-space:normal}
+.compact{display:block}
+}
+
+
+#raceButton{margin-left:auto;align-self:center;background:#a71930;color:white;border:0;padding:10px 20px;font:800 clamp(15px,1.5vw,26px) Arial;letter-spacing:.04em;cursor:pointer}
+#raceButton:hover{background:#7c1023}
+.identity{margin-left:0}
+#race[hidden],#countdown[hidden],#raceFinish[hidden],#replayFlag[hidden],#raceSplit[hidden]{display:none}
+#race{position:fixed;inset:0;background:#151818;color:white;display:grid;grid-template-rows:clamp(74px,9.4vh,105px) minmax(0,1fr) 140px;padding:0 2vw;z-index:10;gap:0}
+#race header{border-bottom:1px solid #525652;justify-content:space-between;gap:16px}
+.rbrand{font-size:clamp(22px,2.7vw,50px);font-weight:900;letter-spacing:-.05em}
+.rbrand span{color:#ef4a5f}
+.rclock{font-size:clamp(26px,3vw,55px);font-weight:800;line-height:1}
+.rsub{font-size:clamp(12px,1.15vw,21px);margin-top:4px}
+.raceScene{position:relative;min-height:0;overflow:hidden}
+.raceTop{position:absolute;top:15px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.raceSector{background:#151818;color:white;padding:8px 14px;font-weight:700;font-size:clamp(16px,1.8vw,30px)}
+#raceSplit{font-size:clamp(13px,1.15vw,20px);font-weight:400;padding-top:4px}
+.raceMap{width:clamp(115px,17vw,290px);height:clamp(70px,12vh,140px);background:#151818e8;border:1px solid #606661}
+.rFooter{display:grid;grid-template-columns:1fr 1fr;gap:2vw;align-items:stretch;padding:14px 0}
+.rTeam{position:relative;border-left:6px solid #b51f32;padding-left:14px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;align-items:center;gap:8px}
+.rTeam.moo{border-color:#e9e6d9}
+.rTeam h2{font-size:clamp(20px,2.5vw,46px);letter-spacing:-.045em;margin:0}
+.rTeam label{font-size:clamp(11px,1.05vw,19px);display:block}
+.rTeam b{font-size:clamp(19px,2.3vw,43px);line-height:1.05}
+.rTeam small{font-size:clamp(11px,1vw,18px)}
+.rTeam .progress{grid-column:1/-1;height:5px;background:#414746}
+.rTeam .progress i{height:100%;display:block;background:#d52a40}
+.rTeam.moo .progress i{background:#e9e6d9}
+.rOverlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#1116;pointer-events:none}
+.rOverlay{font-size:clamp(75px,15vw,230px);font-weight:900;color:white}
+.rOverlay b{font-size:clamp(75px,15vw,230px);text-shadow:0 6px 30px #000;color:white}
+.raceResult{position:absolute;inset:auto 0 0 0;background:#151818ed;padding:22px 3vw;text-align:center}
+.raceResult strong{font-size:clamp(30px,5vw,85px);letter-spacing:-.055em}
+.raceResult p{font-size:clamp(15px,2vw,32px);margin:7px}
+.raceResult small{font-size:clamp(12px,1.1vw,20px)}
+.rnote{font-size:clamp(10px,.9vw,17px);line-height:1.25;text-align:right;max-width:26vw}
+.rtime{font-size:clamp(11px,1.2vw,20px);font-weight:700}
+.rTeam h2 span{font-size:.48em;letter-spacing:0}
+.rTeam .rname{min-width:0}
+
+@media(max-width:850px){#raceButton{padding:8px;font-size:12px}
+.identity{display:none}
+#race{grid-template-rows:66px minmax(0,1fr) 190px;padding:0 8px}
+.rFooter{grid-template-columns:1fr;gap:6px;padding:8px 0}
+.rTeam{padding-left:8px;gap:4px}
+.rnote{max-width:105px}
+.rbrand{font-size:20px}
+.raceTop{top:8px;left:8px;right:8px}
+.shiftDetail{font-size:10px;white-space:normal}
+.rclock{font-size:25px}
+.rsub{font-size:11px}
+}
+
+@media(max-width:850px){.rTeam{grid-template-columns:1.35fr 1fr 1fr 1fr}
+.rTeam h2{font-size:19px}
+.rTeam label{font-size:11px}
+.rTeam b{font-size:21px}
+.rnote{font-size:10px}
+.raceSector{padding:6px 9px}
+.raceMap{width:105px;height:70px}
+}
+@media(prefers-reduced-motion:reduce){#raceButton{outline-offset:3px}
+}
+#raceButton:focus-visible{outline:3px solid #151515;outline-offset:4px}
+
+.home-link{margin-left:auto;color:inherit;text-decoration:underline;font-size:clamp(12px,1.1vw,19px);font-weight:bold}
+#raceButton{margin-left:0}
+#exitRace{color:white;background:transparent;border:1px solid #bbb;padding:8px;cursor:pointer;font:inherit}
+@media(max-width:850px){.home-link{font-size:10px}#exitRace{font-size:10px;padding:4px}#race header{gap:5px}.rnote{max-width:24vw}}

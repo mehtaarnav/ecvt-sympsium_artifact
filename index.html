@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DR27 | Electronic CVT</title>
+  <link rel="stylesheet" href="strategy/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">DR27 <span>Electronic CVT</span></div>
+    <a class="race-link" href="race2/index.html?race=1">Race 2 <small>DR27 vs. MOODOO →</small></a>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Badger Racing · University of Wisconsin–Madison</p>
+      <h1>Same car. Different strategy.</h1>
+      <p>A transmission changes how engine power reaches the wheels. What should it do when the terrain changes?</p>
+    </section>
+    <div class="challenge">
+      <section class="choices" aria-label="Strategy challenge">
+        <h2>Race 1 / Strategy challenge</h2>
+        <fieldset><legend>1. Pick the terrain</legend>
+          <label><input type="radio" name="course" value="straight" checked><span>Starting line<small>Get moving quickly.</small></span></label>
+          <label><input type="radio" name="course" value="hill"><span>Steep hill<small>Keep pulling uphill.</small></span></label>
+          <label><input type="radio" name="course" value="rough"><span>Long rough stretch<small>Keep the response smooth.</small></span></label>
+        </fieldset>
+        <fieldset><legend>2. Pick your strategy</legend>
+          <label><input type="radio" name="mode" value="acc" checked><span>Acceleration<small>Fast corrections.</small></span></label>
+          <label><input type="radio" name="mode" value="hill"><span>Hill climb<small>Favor pulling power.</small></span></label>
+          <label><input type="radio" name="mode" value="end"><span>Endurance<small>Gentler corrections.</small></span></label>
+        </fieldset>
+        <button id="run" class="primary" type="button">Run challenge</button>
+      </section>
+      <section class="result" aria-label="Challenge response">
+        <div class="result-heading"><div><p class="eyebrow" id="course-name">Starting line</p><h2 id="mode-name">Acceleration</h2></div><div id="time">0.0 s</div></div>
+        <p id="intent"></p>
+        <svg id="pulley" viewBox="0 0 440 190" role="img" aria-label="Schematic belt and two pulleys">
+          <path id="belt" fill="none" stroke="#282828" stroke-width="9"/>
+          <circle id="primary" cx="104" cy="85" r="28" fill="#d3d2cc" stroke="#353535" stroke-width="3"/>
+          <circle id="secondary" cx="336" cy="85" r="60" fill="#d3d2cc" stroke="#353535" stroke-width="3"/>
+          <circle cx="104" cy="85" r="9" fill="#a71930"/><circle cx="336" cy="85" r="9" fill="#a71930"/>
+          <text x="104" y="171" text-anchor="middle">Engine pulley</text><text x="336" y="171" text-anchor="middle">Wheel-side pulley</text>
+        </svg>
+        <div class="readings"><div><small>Engine speed</small><strong id="rpm">1,500 rpm</strong></div><div><small>Gear reduction</small><strong id="ratio">3.30 : 1</strong></div></div>
+        <p class="state" id="state">Ready to start.</p>
+        <svg id="chart" viewBox="0 0 500 145" role="img" aria-label="Engine speed during the challenge">
+          <path d="M38 10V119H488" fill="none" stroke="#aaa"/>
+          <g font-size="12" fill="#555"><text x="2" y="18">3800</text><text x="2" y="119">1200</text><text x="38" y="140">0 s</text><text x="459" y="140">12 s</text></g>
+          <path id="target-line" fill="none" stroke="#777" stroke-dasharray="5 5"/><path id="trace" fill="none" stroke="#a71930" stroke-width="3"/>
+        </svg>
+        <p class="chart-key">Red: engine speed · Dashed: desired speed</p>
+        <p id="summary" role="status">Choose a strategy and run it. Try another on the same terrain to compare.</p>
+        <p class="note">Educational control simulation. Not a prediction of speed, fuel use or lap time.</p>
+      </section>
+    </div>
+    <details class="engineering">
+      <summary>How it works / engineering details</summary>
+      <p>The controller compares engine speed with a desired speed. If the engine slows too far, it increases gear reduction. If the engine speeds up too far, it reduces gear reduction. The hardware is unchanged.</p>
+      <p>Engagement means the model begins transmitting drive. The example thresholds and controller settings are illustrative, not measured calibration.</p>
+      <table><thead><tr><th>Strategy</th><th>Engage (rpm)</th><th>Target (rpm)</th><th>Allowed variation (rpm)</th><th>Max ratio change per s</th></tr></thead><tbody id="settings"></tbody></table>
+      <p>RPM means engine revolutions per minute. The load profile is prescribed; after engagement, the modeled engine speed relaxes toward the profile plus a ratio-dependent correction. The pulley graphic is a schematic, not a constant-belt-length model.</p>
+      <p><a href="race2/index.html">Explore the full drivetrain and its exposed gears.</a> Race 2 uses a separate longitudinal vehicle model.</p>
+    </details>
+  </main>
+  <footer>DR27 · Baja SAE · Symposium demonstration</footer>
+  <script src="strategy/model.js"></script>
+  <script src="strategy/app.js"></script>
+</body>
+</html>
