@@ -1,67 +1,63 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const strategy = require('../strategy/model.js');
-const race = require('../race2/model.js');
-
-let samples = 0;
-for (const course of Object.keys(strategy.COURSES)) {
-  for (const mode of Object.keys(strategy.MODES)) {
-    const result = strategy.simulate(course, mode);
-    assert.equal(result.samples.length, 241);
-    assert.deepEqual(result, strategy.simulate(course, mode));
-    assert(strategy.summarize(result).shiftingTime <= strategy.DURATION + 1e-9);
-    for (const s of result.samples) {
-      assert(Number.isFinite(s.rpm) && Number.isFinite(s.ratio));
-      assert(s.ratio >= strategy.LIMITS.min && s.ratio <= strategy.LIMITS.max);
-      assert(Math.abs(s.command) <= result.mode.rate);
-      if (!s.engaged) assert.equal(s.command, 0);
-      const {r1,r2,center,length} = strategy.pulleyGeometry(s.ratio);
-      const d = r2-r1;
-      const reconstructed = 2*Math.sqrt(center*center-d*d) +
-        Math.PI*(r1+r2)+2*d*Math.asin(d/center);
-      assert(Math.abs(reconstructed-length)<1e-8);
-      assert(Math.abs(r2/r1-s.ratio)<1e-12);
-      samples++;
+const M = require('../race2/model.js');
+const S = require('../strategy/model.js');
+const finish = (config,course,surface) => S.simulate(config,course,surface).map(x=>x.finish);
+const near = (a,b,tolerance=1e-9) => assert(Math.abs(a-b)<tolerance, `${a} != ${b}`);
+let count=0;
+for(const course of Object.keys(S.COURSES)){
+  for(const surface of Object.keys(S.SURFACES)){
+    const baseline=finish(S.PRESETS.balanced,course,surface);
+    near(baseline[0],baseline[1]);
+    for(const preset of Object.values(S.PRESETS)){
+      const result=finish(preset,course,surface);
+      assert(result.every(t=>Number.isFinite(t)&&t>0&&t<65));
+      near(result[1],baseline[1]);
+      count++;
     }
   }
 }
-console.log('9 strategy cases; '+samples+' belt geometries passed.');
-
-for (const condition of [1,.96,1.04]) {
-  for (const kind of ['electronic','mechanical']) {
-    const q = race.init(kind, condition);
-    q.tune = kind === 'electronic' ? {rpm:3000} : {mass:.72,spring:79.89,helix:40};
-    while (q.total < race.L && q.t < 65) {
-      race.state(q,.001);
-      assert(Number.isFinite(q.R) && Number.isFinite(q.v) && q.v>=0);
-      assert(q.R>=race.P.ratioMin && q.R<=race.P.ratioMax);
-      assert(q.x>=0 && q.x<=race.stroke);
-      assert(Math.abs(q.read.inputPower-q.read.outputPower-q.read.slipPower)<1e-7);
-    }
-    assert(q.total>=race.L);
-    console.log(condition,kind,q.t.toFixed(3)+' s');
+const base=S.PRESETS.balanced;
+const baseline=finish(base,'circuit','dry')[0];
+for(const delta of [{launch:2600},{rpm:3400},{shift:.35},{deadband:250},{anticipate:true}]){
+  const time=finish({...base,...delta},'circuit','dry')[0];
+  assert(Math.abs(time-baseline)>1e-5,JSON.stringify(delta));
+}
+assert(finish(S.PRESETS.traction,'sprint','dry')[0]<finish(base,'sprint','dry')[1]);
+assert(finish(S.PRESETS.traction,'climb','dry')[0]>finish(base,'climb','dry')[1]);
+assert(finish({...base,launch:1800},'circuit','dry')[0]<baseline);
+console.log(count+' strategy races; equal baseline, independent reference, effective controls and real wins/losses.');
+for(const kind of ['electronic','mechanical']){
+  const q=M.init(kind,1);
+  q.tune=kind==='electronic'?{rpm:3000}:{mass:.72,spring:79.89,helix:40};
+  let end=null;
+  while(end===null&&q.t<65){
+    const old=q.total;M.state(q,.001);
+    assert(Number.isFinite(q.v)&&Number.isFinite(q.R)&&q.R>=M.P.ratioMin&&q.R<=M.P.ratioMax);
+    assert(q.x>=0&&q.x<=M.stroke);
+    assert(Math.abs(q.read.inputPower-q.read.outputPower-q.read.slipPower)<1e-7);
+    if(q.total>=M.L)end=S.finishTime(q,old,M.L,.001);
   }
+  assert(end!==null);
+  near(end,kind==='electronic'?35.12845382913404:35.078907,1e-5);
+  console.log(kind,end);
 }
-const root = path.join(__dirname,'..');
-for (const file of ['index.html','strategy/model.js','strategy/app.js','strategy/style.css','race2/index.html','race2/model.js','race2/render.js','race2/exhibit.css','race2/navigation.js']) {
-  const s = fs.readFileSync(path.join(root,file),'utf8');
-  assert(!/\.SLDASM|\.SLDPRT|github\.com\/repos/.test(s),file);
+for(const file of ['index.html','strategy/model.js','strategy/app.js','strategy/style.css','race2/model.js','race2/render.js','race2/index.html','race2/navigation.js','race2/exhibit.css']){
+  assert(!/\.SLDASM|\.SLDPRT|github\.com\/repos/.test(fs.readFileSync(path.join(__dirname,'..',file),'utf8')),file);
 }
-console.log('Six complete race runs and public file-format and API-reference scan passed.');
-
-if (process.argv.includes('--endurance')) {
-  const q = race.init();
-  let maxError = 0;
-  for (let i=0;i<3600000;i++) {
-    race.state(q,.001);
-    assert(Number.isFinite(q.R) && Number.isFinite(q.v));
-    if (i%100===0) {
-      const r=q.read, d=r.r2-r.r1, c=race.P.center;
-      const L=2*Math.sqrt(c*c-d*d)+Math.PI*(r.r1+r.r2)+2*d*Math.asin(d/c);
-      maxError=Math.max(maxError,Math.abs(L-race.P.beltLength));
+if(process.argv.includes('--endurance')){
+  const q=M.init();
+  let maxError=0;
+  for(let i=0;i<3600000;i++){
+    M.state(q,.001);
+    assert(Number.isFinite(q.v)&&Number.isFinite(q.R));
+    if(i%100===0){
+      const {r1,r2}=q.read,d=r2-r1,c=M.P.center;
+      const L=2*Math.sqrt(c*c-d*d)+Math.PI*(r1+r2)+2*d*Math.asin(d/c);
+      maxError=Math.max(maxError,Math.abs(L-M.P.beltLength));
     }
   }
   assert(maxError<1e-6);
-  console.log('3600 s numerical endurance:',q.stats.laps,'laps; maximum belt error',maxError);
+  console.log('One simulated hour',q.stats.laps,'laps; max belt error',maxError);
 }

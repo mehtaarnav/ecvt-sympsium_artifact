@@ -1,11 +1,10 @@
 # Development guide
 
-Read README.md before changing anything. Keep the two simulations separate, because the strategy exercise uses a prescribed response while Race 2 uses a longitudinal vehicle model.
+Read README.md. Use the shared DR27 solver for every experience; do not introduce a toy strategy simulation. Keep the player configuration separate from the physics and rendering. Use plain JavaScript, descriptive functions and no runtime dependencies.
 
-- Use plain JavaScript and descriptive functions. Keep markup, style, simulation and presentation separate. No new runtime dependencies.
-- Preserve the exposed gearbox, visible belt, race timing, replay and return. Do not publish actual tooth counts or private CAD.
-- Report only calculated outputs. Never script a preferred winner or label the simulation as measured performance.
-- Keep visitor-facing language short. Put engineering assumptions and parameter details in the expandable notes.
-- Run `node tests/smoke.js` and the browser test before changes are reviewed; `--endurance` runs the long numerical gate.
-- Record what actually passed. Do not infer a browser or experimental validation result from a numerical test.
-- Keep the repository public-safe. Publication and disclosure approval are separate from code completion.
+- Preserve the exposed gearbox, visible belt, Race 2 behavior and automatic return.
+- Keep player/reference hardware and driver identical; do not script winners. Compare actual threshold crossing times.
+- Use short visitor language; move detailed assumptions into expandable notes or documentation.
+- Run numerical and browser regression. Verify no change to legacy Race 2 physics when changing player settings.
+- Never commit confidential gear counts, private CAD or calibration, including in disclosure-test patterns. Use a private, out-of-repository audit for sensitive literal checks.
+- Do not deploy until the owner clears the confidentiality issue. Record actual test results, not inferred results.

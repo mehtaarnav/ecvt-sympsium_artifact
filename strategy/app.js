@@ -42,6 +42,12 @@
   window.addEventListener('strategy-finish',({detail})=>{
     const [you,reference]=detail.finish;
     const key='dr27.best.'+detail.course+'.'+detail.surface;
+    const splits=detail.splits||[];
+    const meaningful=splits.filter(s=>Math.abs(s.delta)>=.01).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+    const biggest=meaningful[0];
+    $('splitResult').textContent=biggest?
+      (biggest.delta<0?'Biggest gain: ':'Biggest loss: ')+Math.abs(biggest.delta).toFixed(2)+' s between '+Math.round(biggest.start)+' and '+Math.round(biggest.end)+' m.':
+      'No substantial split difference.';
     let best=null;
     try{const raw=localStorage.getItem(key);if(raw!==null&&Number.isFinite(+raw))best=+raw}catch{}
     let message=you===null?'Your car did not finish.':reference===null?'You finished; reference did not.':

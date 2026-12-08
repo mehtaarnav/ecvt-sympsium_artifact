@@ -839,11 +839,12 @@
     const fm=t=>t==null?'—':t.toFixed(2)+' s';
     $('raceClock').textContent=Math.max(0,frame?frame.clock:z.clock).toFixed(1);
     $('raceSector').textContent=z.ready?'Starting grid':ended&&!replaying?'Finish':M.sector(center.s);
-    let gate=[18,36,54,157,z.distance].filter((v,i,arr)=>v<=z.distance&&arr.indexOf(v)===i&&Math.min(a.total,b.total)>=v).sort((a,b)=>a-b).at(-1);
+    let gates=z.strategy?[18,36,54,157,z.distance]:[54,157,M.L];
+    let gate=gates.filter((v,i,arr)=>v<=z.distance&&arr.indexOf(v)===i&&Math.min(a.total,b.total)>=v).sort((a,b)=>a-b).at(-1);
     $('raceSplit').hidden=gate===undefined||z.clock<0||ended&&!replaying;
     if(gate!==undefined){
       let x=crossing(z.hist[0],gate),y=crossing(z.hist[1],gate);
-      $('raceSplit').textContent='Split '+Math.round(gate)+' m · '+labels(z)[x<=y?0:1]+' −'+Math.abs(x-y).toFixed(2)+' s';
+      $('raceSplit').textContent=(z.strategy?Math.round(gate)+' m':'Split '+(gate===54?'1':gate===157?'2':'3'))+' · '+labels(z)[x<=y?0:1]+' −'+Math.abs(x-y).toFixed(2)+' s';
     }$('raceCondition').textContent=z.condition<1?'Loose surface':z.condition>1?'Firm surface':'Dry surface';
     $('raceGap').textContent=z.ready||z.clock<0?'—':(ended&&!replaying&&z.finish.every(v=>v!==null)?Math.abs(z.finish[0]-z.finish[1]):Math.max(0,cars[1-leader].t-crossing(z.hist[leader],cars[1-leader].total))).toFixed(2)+' s';
     for(let i=0;i<2;i++){
@@ -869,7 +870,16 @@
         $('strategyResult').hidden=false;
         if(!z.reported){
           z.reported=true;
-          window.dispatchEvent(new CustomEvent('strategy-finish',{detail:{course:z.course,surface:z.surface,finish:[...z.finish]}}));
+          const gates=[0,18,36,54,157,z.distance].filter((v,i,a)=>v<=z.distance&&a.indexOf(v)===i).sort((a,b)=>a-b);
+          const splits=[];
+          for(let i=1;i<gates.length;i++){
+            const start=gates[i-1],end=gates[i];
+            if(!z.cars.every(c=>c.total>=end))continue;
+            const a=crossing(z.hist[0],end)-crossing(z.hist[0],start);
+            const b=crossing(z.hist[1],end)-crossing(z.hist[1],start);
+            splits.push({start,end,delta:a-b});
+          }
+          window.dispatchEvent(new CustomEvent('strategy-finish',{detail:{course:z.course,surface:z.surface,finish:[...z.finish],splits}}));
         }
       }
     }

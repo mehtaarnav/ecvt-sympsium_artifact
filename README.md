@@ -1,43 +1,35 @@
 # DR27 eCVT symposium exhibit
 
-A dependency-free browser demonstration of transmission control for Baja SAE. Open `index.html` in Chrome or Edge after extracting the entire folder. The website also works on GitHub Pages without a build step.
+An interactive Baja SAE demonstration with one shared vehicle model and no runtime packages. Open the entire extracted folder's `index.html` in Chrome or Edge. Start on the track with Race 1; Race 2 and Drivetrain are one click away.
 
-## Experiences
+## Race 1: Beat our eCVT
 
-**Race 1 — strategy challenge.** Select terrain and a driving strategy. Run the 12-second control exercise, then compare the three strategies by when drive begins and how long the ratio changes. The pulley drawing has constant geometric belt length. Engineering settings and assumptions are expandable, not required to understand the exercise.
+The visitor is the race engineer. Both cars have identical simulated vehicle, engine, course, driver and actuator hardware. Choose a sprint, hill climb or full circuit, a surface, and a quick setup or custom controller. Launch speed, target RPM, shifting speed, reaction threshold and look-ahead all enter the solver. Race now starts immediately; 4× speed and instant result use the same fixed-step solver. A rematch keeps the settings. Finish times and sector differences come from interpolated distance crossings. The browser stores only a personal best for each course/surface locally, with no server or identity collection.
 
-**Race 2 — DR27 versus MOODOO.** Select Race 2 to open the head-to-head simulated race. It includes a countdown, terrain-dependent views, sector times, a finish replay and automatic return to the drivetrain display. Exit race or Escape returns early; Strategy returns to Race 1. The drivetrain has an exposed representative two-stage gearbox.
+The reference uses the original fixed 3,000 rpm full-throttle tune. The reference preset ties it exactly; alternative settings can beat it or lose. The reference is a fixed baseline, not a proven globally optimal controller.
 
-## Source map
+## Race 2: DR27 vs. MOODOO
 
-| File | Responsibility |
-| --- | --- |
-| index.html | Strategy challenge markup |
-| strategy/model.js | Control equations, example settings, belt geometry and summaries |
-| strategy/app.js | Animation, interaction and comparison |
-| strategy/style.css | Strategy layout |
-| race2/index.html | Drivetrain and race markup |
-| race2/model.js | Longitudinal vehicle and CVT calculations |
-| race2/render.js | Course, vehicle, exposed gearbox and race rendering |
-| race2/exhibit.css | Exhibit layout |
-| race2/navigation.js | Entry, exit and return |
-| tests/smoke.js | Numerical and disclosure-pattern regression |
-| tests/browser.py | Multi-page browser regression |
+The original illustrative electronic-versus-mechanical CVT race: countdown, timed splits, finish replay and automatic return to the exposed drivetrain. The mechanical model is GX9-inspired, not validated against the actual GX9 or MOODOO. The vehicles share representative hardware and driver assumptions. Results are illustrative, not measured performance.
 
-No backend, telemetry collection or runtime packages. For local development, run `python -m http.server 8000` and open http://localhost:8000. Use `node tests/smoke.js` with Node 22 for numerical checks; add `--endurance` for a simulated hour. Browser tests require Python Playwright and a Chromium installation; these are development-only dependencies.
+## Files
 
-## Model scope
+- `index.html`: unified visitor experience and controls
+- `race2/model.js`: shared longitudinal solver, track, belt geometry, actuator and controller
+- `race2/render.js`: shared car, terrain, drivetrain, race and lifecycle
+- `race2/exhibit.css`: exhibit layout
+- `strategy/model.js`: player configuration, presets, course distances and finish-time helper
+- `strategy/app.js`: setup, transitions and result presentation
+- `strategy/style.css`: track-side panel and Race 1 styles
+- `race2/index.html`: legacy standalone race entry
+- `tests/smoke.js`, `tests/browser.py`: regression checks
 
-Race 1 is a first-order engine-speed response with bounded ratio commands. Target speed, allowed variation and rate are retained from the earlier demonstration. Engagement thresholds are illustrative, not measured calibration. The prescribed response profiles do not predict vehicle speed, fuel use or lap time. Comparison values report the simulated engagement threshold and actual duration of ratio movement, not an overall winner.
+Run `node tests/smoke.js` (Node 22); add `--endurance` for one simulated hour. For browser regression, run `python -m http.server 8000`, install Python Playwright and Chromium, then run `python tests/browser.py`. GitHub Actions includes both checks.
 
-Race 2 preserves the corrected exposed-gearbox candidate's longitudinal model and rendering. Both competitors use representative vehicle, engine and course parameters with different CVT actuation laws. The mechanical CVT is GX9-inspired, not experimentally validated. MOODOO is a stylized homage, not verified CAD. Race outcomes cannot establish real-world superiority. Tooth counts and illustrated geometry are representative. The public source must not contain actual design tooth counts or private CAD.
+## Scope and release
 
-Reference: Sean Skinner, WVU (2020), https://researchrepository.wvu.edu/etd/7590/ . This reference does not validate this implementation.
+The 18 m sprint and 36 m climb are prefixes of the original circuit; no new course geometry was invented. Surface changes apply the same traction factor to both cars. The shifting slider scales requested actuator velocity; actual force/velocity limits still apply. Reaction threshold changes RPM feedback only; look-ahead uses the common driver speed profile ahead of the car. The modeled controller is educational and not a measured installed calibration. Representative gear geometry is intentionally not the actual tooth-count design. Do not infer real-world superiority from simulated time differences.
 
-## Verification and release
+Reference: Sean Skinner, WVU (2020), https://researchrepository.wvu.edu/etd/7590/ . The reference does not validate this implementation.
 
-The final strategy source was matched to the committed Git blob hashes. Nine numerical strategy cases (2,169 belt geometry samples) passed. A reconstructed inline Chromium check exercised all nine strategy interactions at each of 1920×1080, 1366×768 and 390×844. It also verified countdown, finish, replay, automatic return, button exit and Escape on the matching Race 2 sources; no page errors occurred. The dry-race finish times were 35.128454 s (DR27) and 35.078907 s (MOODOO). These differences are below the model's uncertainty.
-
-The local test browser blocks file and HTTP navigation by administrator policy. Relative links were checked, but true multi-page navigation requires the browser CI job or a normal presentation machine. A full one-hour real-time laptop test and team approval of the embedded public parameters remain separate release checks. The automated disclosure-pattern scan is not a comprehensive IP clearance.
-
-Deployment is separate from source review. The repository is public; do not commit confidential engineering values, even on a branch.
+The source is public. A superseded commit once included sensitive numbers in a test denylist; the current branch history no longer references that commit, but remote caching cannot be ruled out. Do not deploy before disclosure review and removal of the superseded object as appropriate. A real presentation-machine test is also necessary.

@@ -51,3 +51,20 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
  #race .rclock{font-size:22px}
  #race .rTeam h2 .team-name{font-size:1em}
 }
+
+#race.strategy-race .rTeam:first-child{border-color:#6fa6d0}
+#race.strategy-race .rTeam:first-child .progress i{background:#6fa6d0}
+#race.strategy-race .rTeam.moo{border-color:#d52a40}
+#race.strategy-race .rTeam.moo .progress i{background:#d52a40}
+#strategyResult p{margin:6px 0}
+#race.strategy-ready .strategy-panel{scrollbar-gutter:stable}
+@media(min-width:741px) and (max-height:850px){
+ .strategy-panel{padding:10px 12px;font-size:12px}
+ .strategy-panel h1{font-size:25px;margin:2px 0}
+ .strategy-panel p{margin:4px 0 6px}
+ .strategy-row{margin:4px 0}
+ .strategy-slider{margin:5px 0}
+ .strategy-slider input{margin:2px 0}
+ .anticipate{margin:6px 0}
+ .strategy-actions button{padding:8px 4px}
+}
