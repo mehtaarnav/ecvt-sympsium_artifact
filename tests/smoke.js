@@ -19,6 +19,18 @@ for(const course of Object.keys(S.COURSES)){
   }
 }
 const base=S.PRESETS.balanced;
+const champ=S.championship(base);
+assert.equal(champ.rounds.length,3);
+near(champ.totals[0],champ.totals[1]);
+assert(champ.rounds[1].times[0]>champ.rounds[0].times[0]);
+assert(champ.rounds[2].times[0]>champ.rounds[0].times[0]);
+console.log('Championship reference totals',champ.totals,'rounds',champ.rounds.map(r=>r.times[0]));
+for(const surface of S.CHAMPIONSHIP){
+  const a=S.createCars(base,1,surface,S.PRESETS.sprint);
+  assert.equal(a[1].tune.rpm,S.PRESETS.sprint.rpm);
+  assert.equal(a[0].tune.rpm,base.rpm);
+}
+
 const baseline=finish(base,'circuit','dry')[0];
 for(const delta of [{launch:2600},{rpm:3400},{shift:.35},{deadband:250},{anticipate:true}]){
   const time=finish({...base,...delta},'circuit','dry')[0];
@@ -43,7 +55,7 @@ for(const kind of ['electronic','mechanical']){
   near(end,kind==='electronic'?35.12845382913404:35.078907,1e-5);
   console.log(kind,end);
 }
-for(const file of ['index.html','strategy/model.js','strategy/app.js','strategy/style.css','race2/model.js','race2/render.js','race2/index.html','race2/navigation.js','race2/exhibit.css']){
+for(const file of ['index.html','strategy/model.js','strategy/app.js','strategy/leaderboard.js','strategy/style.css','race2/model.js','race2/render.js','race2/index.html','race2/navigation.js','race2/exhibit.css']){
   assert(!/\.SLDASM|\.SLDPRT|github\.com\/repos/.test(fs.readFileSync(path.join(__dirname,'..',file),'utf8')),file);
 }
 if(process.argv.includes('--endurance')){

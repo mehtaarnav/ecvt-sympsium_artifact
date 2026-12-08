@@ -10,7 +10,7 @@
   const rank=rows=>rows.slice().sort((a,b)=>a.time-b.time||a.name.localeCompare(b.name));
   let memory=[];
   function read(){
-    try{const raw=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(raw))memory=raw}catch{}
+    try{const raw=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(raw))memory=raw.filter(r=>r&&r.version===S.VERSION&&typeof r.name==='string'&&validName(r.name)&&Number.isFinite(r.time)&&r.time>0&&r.settings&&validCategory(r.course,r.surface))}catch{}
     return memory;
   }
   function localRows(course,surface){
@@ -22,7 +22,8 @@
     if(!existing||entry.time<existing.time){
       const next=rows.filter(r=>r.category!==cat||r.name.toLowerCase()!==key);
       next.push(entry);
-      memory=next.sort((a,b)=>a.time-b.time).slice(0,1000);
+      const cats=[...new Set(next.map(r=>r.category))];
+      memory=cats.flatMap(c=>rank(next.filter(r=>r.category===c)).slice(0,100));
       try{localStorage.setItem(STORE,JSON.stringify(memory))}catch{}
     }
   }

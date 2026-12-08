@@ -65,10 +65,11 @@
     if(a.instant)race.instant();
   }
   function start(instant=false,opponent=null){
+    if(spectator)stopSpectating(false);
     active={settings:settings(),course:course(),surface:surface(),rounds:course()==='championship'?S.CHAMPIONSHIP.slice():[surface()],index:0,results:[],instant,opponent};
     pending=null;beginRound();
   }
-  function reset(){active=null;pending=null;race.endRace()}
+  function reset(){if(spectator)stopSpectating(false);active=null;pending=null;race.endRace()}
   $('presetChoice').addEventListener('change',()=>{
     const p=S.PRESETS[$('presetChoice').value];
     if(p)setSettings(p);
@@ -81,10 +82,10 @@
   $('instantStart').addEventListener('click',()=>start(true));
   $('raceInstant').addEventListener('click',()=>{if(active)active.instant=true;race.instant()});
   $('raceFast').addEventListener('click',race.speed);
-  $('openStrategy').addEventListener('click',preview);
+  $('openStrategy').addEventListener('click',()=>{if(spectator)stopSpectating(false);preview()});
   $('rematch').addEventListener('click',preview);
   $('exitRace').addEventListener('click',reset);
-  $('raceSwitch').addEventListener('click',()=>{if(race.mode()==='strategy'){active=null;pending=null;race.startRace()}else preview()});
+  $('raceSwitch').addEventListener('click',()=>{if(spectator)stopSpectating(false);if(race.mode()==='strategy'){active=null;pending=null;race.startRace()}else preview()});
   $('challengeChampion').addEventListener('click',()=>{if(champion)start(false,S.normalize(champion.settings))});
   $('nextRound').addEventListener('click',()=>{if(active&&active.index<active.rounds.length){active.index++;beginRound()}});
   function outcome(you,reference){
@@ -207,6 +208,7 @@
     updateChampion();
     if(!$('scoreboard').hidden)renderBoard();
   });
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&spectator)stopSpectating()});
   const mode=new URLSearchParams(location.search).get('mode');
   if(mode==='mechanical'||new URLSearchParams(location.search).get('race')==='1')race.startRace();
   else if(mode==='spectator'){$('spectate').click()}
