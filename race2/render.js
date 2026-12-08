@@ -752,7 +752,7 @@
     $('race').classList.toggle('strategy-ready',ready);
     $('race').classList.toggle('strategy-race',strategy);
     $('strategyPanel').hidden=!ready;
-    $('raceTitle').textContent=strategy?'YOU / DR27':'DR27 / MOODOO';
+    $('raceTitle').textContent=strategy?(race?.opponent?'YOU / CHAMPION':'YOU / DR27'):'DR27 / MOODOO';
     $('raceSubtitle').textContent=strategy?'Race 1 · Same car, different strategy':'Race 2 · Electronic vs. mechanical CVT';
     $('teamName0').textContent=strategy?'YOU':'DR27';
     $('teamName1').textContent=strategy?(race?.opponent?'CHAMPION':'DR27'):'MOODOO';

@@ -68,3 +68,38 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
  .anticipate{margin:6px 0}
  .strategy-actions button{padding:8px 4px}
 }
+
+.reference-time{display:flex;justify-content:space-between;gap:8px;border-block:1px solid #c7c3b9;padding:7px 0;font-weight:700}
+.reference-time strong{color:#a71930;font-variant-numeric:tabular-nums}
+#advanced{margin:10px 0;font-size:inherit}
+#advanced summary{padding:5px 0}
+.strategy-extras{display:flex;gap:6px;margin-top:8px}
+.strategy-extras button,#shareSetup button{border:1px solid #a71930;background:transparent;color:#a71930;font-weight:700;padding:7px;cursor:pointer;flex:1}
+.strategy-extras button:disabled{opacity:.45;cursor:default}
+#shareSetup input{width:70%;min-width:0;padding:5px;border:1px solid #aaa}
+#saveResult{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#saveResult input{width:140px;color:#151515;background:white;padding:7px;border:1px solid #ddd}
+#saveResult button,#nextRound{border:1px solid white;background:transparent;color:white;padding:8px 12px;cursor:pointer;font-weight:700}
+#saveStatus{font-size:12px}
+#raceFinish #winner{font-size:clamp(24px,3vw,54px)}
+#raceFinish #finishTimes{font-size:clamp(16px,1.8vw,30px)}
+#raceFinish #strategyResult p{font-size:clamp(12px,1.15vw,19px)}
+.scoreboard{position:fixed;inset:0;z-index:30;background:#faf9f6;color:#151515;padding:clamp(12px,3vw,50px);overflow:auto;font-family:Arial,sans-serif}
+.scoreboard header{justify-content:space-between;align-items:center;padding-bottom:12px;white-space:normal}
+.scoreboard header p{margin:0 0 5px;color:#a71930;font-weight:800;font-size:13px}
+.scoreboard h1{font-size:clamp(34px,5vw,76px)}
+.scoreboard button,#stopSpectator{background:#a71930;color:white;border:0;padding:9px 14px;font-weight:700;cursor:pointer}
+.board-toolbar{display:flex;gap:15px;flex-wrap:wrap;align-items:center;padding:15px 0;font-weight:700}
+.board-toolbar select{padding:6px;border:1px solid #aaa}
+#boardStatus{margin-left:auto;font-size:14px}
+.board-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,25%);gap:35px}
+.scoreboard table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.scoreboard th,.scoreboard td{border-bottom:1px solid #c7c3b9;padding:12px 6px;font-size:clamp(14px,1.8vw,28px)}
+.scoreboard th{font-size:clamp(12px,1.1vw,18px)}
+.scoreboard td:nth-child(2){font-weight:700;overflow-wrap:anywhere}
+.scoreboard td:last-child button{font-size:clamp(11px,1vw,16px);white-space:nowrap}
+.board-side{border-left:1px solid #c7c3b9;padding-left:20px;font-size:15px;line-height:1.4}
+#qrImage{display:block;width:min(100%,230px);aspect-ratio:1;margin-bottom:6px;image-rendering:pixelated}
+#publicLink{font-size:12px;overflow-wrap:anywhere;color:#a71930}
+#stopSpectator{position:fixed;right:12px;bottom:12px;z-index:40}
+@media(max-width:740px){.board-body{grid-template-columns:1fr;gap:12px}.board-side{border-left:0;padding:0}.scoreboard td,.scoreboard th{padding:8px 3px;font-size:12px}.scoreboard button{padding:7px}.board-toolbar{gap:8px}#boardStatus{margin-left:0}.race-controls button{padding:4px!important}#saveResult{gap:4px}#raceFinish{padding:10px 6px!important}}
