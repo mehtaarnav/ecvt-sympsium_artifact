@@ -1,0 +1,36 @@
+name: Exhibit checks
+on:
+  push:
+    branches: [main, symposium-integration]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: node tests/smoke.js --endurance
+      - run: node tests/server.js
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          PUBLIC_URL=https://example.org/dr27/ SCORE_FILE=/tmp/dr27-ci-scores.json node server/index.js > /tmp/exhibit-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/index.html > /dev/null && break; sleep 1; done
+          python tests/browser.py
