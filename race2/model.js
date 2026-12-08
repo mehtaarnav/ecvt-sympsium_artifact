@@ -148,10 +148,25 @@
 
     // Electronic teaching controller: ratio feedforward plus bounded RPM feedback. Do not reuse the stock CVT's unphysical fast fit as actuator rate.
     let rpmTarget=lerp(2450,q.tune?.rpm??3180,u),ratioTarget=clamp((rpmTarget*Math.PI/30)/Math.max(ws,1)+(rpmTarget-n)*.00038,P.ratioMin,P.ratioMax);
+    // Player settings alter only the electronic controller, not the vehicle or driver.
+    const settings=q.tune?.strategy;
+    if(settings && q.kind==='electronic'){
+      const error=rpmTarget-n;
+      const feedback=Math.sign(error)*Math.max(0,Math.abs(error)-settings.deadband)*.00038;
+      let predictedSpeed=v;
+      if(settings.anticipate && v>=1.3){
+        const upcoming=station(s+Math.max(3,v*.65))[2];
+        predictedSpeed=Math.max(1.3,v+clamp(upcoming-v,-3,3)*.35);
+      }
+      ratioTarget=clamp((rpmTarget*Math.PI/30)/Math.max(P.gear*predictedSpeed/P.radius,1)+feedback,P.ratioMin,P.ratioMax);
+    }
     if(v<1.3)ratioTarget=P.ratioMax;
     let xTarget=travelForRatio(ratioTarget),xBefore=q.x,velocityTarget=clamp((xTarget-q.x)/P.actuatorTime,-P.actuatorMaxSpeed,P.actuatorMaxSpeed),oldR=q.R;
 
-    let engagement=smooth((n-P.engageStart)/(P.engageFull-P.engageStart)),slip=q.w-q.R*ws,T=P.capacity*engagement*Math.tanh(slip/P.slipScale),Te=u*P.engineFraction*interp(n,curve)+(1-u)*clamp(.15*(1500*Math.PI/30-q.w),-6,6);
+    const full=settings && q.kind==='electronic'?settings.launch:P.engageFull;
+    const start=full-(P.engageFull-P.engageStart);
+    if(settings && q.kind==='electronic') velocityTarget*=settings.shift;
+    let engagement=smooth((n-start)/(full-start)),slip=q.w-q.R*ws,T=P.capacity*engagement*Math.tanh(slip/P.slipScale),Te=u*P.engineFraction*interp(n,curve)+(1-u)*clamp(.15*(1500*Math.PI/30-q.w),-6,6);
     let governor=1-smooth((n-3600)/400);
     if(Te>0)Te*=governor;
     if(q.kind==='mechanical'){

@@ -1,89 +1,53 @@
-:root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #161616; background: #faf9f6;
-  --red: #a71930; --rule: #c9c5bc;
-}
-* { box-sizing: border-box; }
-body { margin: 0; }
-a { color: var(--red); }
-button, input { font: inherit; }
-a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #a71930; outline-offset: 4px; }
-.site-header { display: flex; align-items: center; justify-content: space-between; max-width: 1500px; margin: auto; padding: 18px 4vw; border-bottom: 2px solid #161616; }
-.brand { color: var(--red); font-size: clamp(25px,3vw,47px); font-weight: 900; letter-spacing: -.055em; }
-.brand span { color: #161616; font-size: .48em; font-weight: 700; letter-spacing: 0; }
-.race-link { display: block; padding: 10px 16px; background: var(--red); color: white; text-decoration: none; font-size: 20px; font-weight: bold; }
-.race-link small { display: block; font-size: 12px; font-weight: normal; margin-top: 3px; }
-main { max-width: 1500px; margin: auto; padding: 24px 4vw; }
-.eyebrow { font-size: 12px; font-weight: bold; letter-spacing: .05em; text-transform: uppercase; margin: 0 0 7px; }
-h1 { font-size: clamp(34px,4.6vw,70px); letter-spacing: -.06em; margin: 0; line-height: 1.05; }
-.intro > p:last-child { font-size: clamp(15px,1.5vw,22px); margin: 11px 0 24px; max-width: 850px; }
-.challenge { display: grid; grid-template-columns: minmax(280px,.82fr) minmax(0,1.18fr); gap: 4vw; border-block: 1px solid var(--rule); padding: 18px 0; }
-h2 { margin: 0 0 10px; font-size: clamp(22px,2.3vw,34px); letter-spacing: -.035em; }
-fieldset { margin: 18px 0; padding: 0; border: 0; }
-legend { font-size: 15px; font-weight: 700; margin-bottom: 7px; }
-fieldset label { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--rule); margin-bottom: 4px; cursor: pointer; }
-fieldset label:has(input:checked) { border-color: var(--red); background: #a719300a; box-shadow: inset 3px 0 var(--red); }
-fieldset label span { font-weight: 700; }
-fieldset label small { display: block; margin-top: 3px; font-weight: normal; font-size: 13px; }
-input { accent-color: var(--red); }
-.primary { border: 0; background: var(--red); color: white; font-weight: bold; padding: 13px 22px; cursor: pointer; width: 100%; }
-.primary:disabled { opacity: .65; cursor: wait; }
-.result { min-width: 0; }
-.result-heading { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
-#time { font-size: 24px; font-weight: bold; font-variant-numeric: tabular-nums; }
-#intent { margin: 3px 0; line-height: 1.4; }
-#pulley { display: block; width: 100%; max-height: 175px; }
-#pulley text { font-size: 15px; font-weight: bold; }
-.readings { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--rule); padding: 9px 0; gap: 10px; }
-.readings small { display: block; font-size: 13px; }
-.readings strong { display: block; font-size: clamp(24px,3.5vw,45px); font-variant-numeric: tabular-nums; }
-.state { font-weight: bold; color: var(--red); margin: 10px 0 2px; }
-#chart { width: 100%; display: block; max-height: 145px; }
-.chart-key { font-size: 12px; margin: 1px 0 8px; }
-#summary { line-height: 1.4; margin: 8px 0; }
-.note { font-size: 12px; line-height: 1.4; }
-.engineering { margin: 18px 0 0; line-height: 1.5; overflow: auto; }
-summary { cursor: pointer; font-weight: bold; }
-table { border-collapse: collapse; min-width: 520px; font-size: 13px; text-align: left; }
-th, td { padding: 6px; border-bottom: 1px solid var(--rule); }
-footer { max-width: 1500px; margin: auto; padding: 0 4vw 18px; font-size: 12px; }
-@media (max-width: 740px) {
-  .challenge { grid-template-columns: 1fr; gap: 24px; }
-  .site-header { padding: 12px 4vw; gap: 10px; }
-  .race-link { font-size: 16px; padding: 8px; white-space: nowrap; }
-  .race-link small { font-size: 10px; }
-}
-
-/* Keep the visitor's task prominent; leave model details below the exhibit. */
-main { padding-top: 18px; }
-.intro > p:last-child { margin-bottom: 17px; }
-.challenge { gap: clamp(24px,4vw,64px); padding: 14px 0; align-items: start; }
-fieldset { margin: 13px 0; }
-fieldset label { padding: 9px 11px; }
-.primary { display: flex; align-items: center; justify-content: space-between; }
-.hint { font-size: 14px; line-height: 1.4; margin: 9px 0 0; }
-#pulley { max-height: 180px; }
-#chart { max-height: 128px; }
-#time { white-space: nowrap; font-size: clamp(16px,2vw,24px); }
-.outcome { border-top: 1px solid var(--rule); padding-top: 4px; }
-.comparison-table { width: 100%; min-width: 0; table-layout: auto; font-variant-numeric: tabular-nums; }
-.comparison-table caption { text-align: left; font-size: 13px; font-weight: 700; padding: 3px 0; }
-.comparison-table th, .comparison-table td { padding: 5px; font-size: clamp(11px,1vw,14px); }
-.comparison-table th[scope=row] { font-weight: 400; }
-.comparison-table .selected { background: #a719300a; }
-.comparison-table .selected th { color: var(--red); font-weight: 700; }
-.note { margin: 7px 0 0; }
-footer { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-@media(min-width:741px) and (max-height:850px) {
-  .site-header { padding-block: 10px; }
-  h1 { font-size: clamp(33px,3.8vw,54px); }
-  fieldset label { padding-block: 6px; }
-  #pulley { max-height: 145px; }
-  #chart { max-height: 105px; }
-}
-@media(max-width:740px) {
-  main { padding-top: 16px; }
-  .challenge { gap: 22px; }
-  .brand span { display: block; font-size: 13px; }
-  .comparison-table th, .comparison-table td { padding: 5px 3px; }
+/* Race 1 is a track-side setup panel, not a second dashboard. */
+[hidden]{display:none!important}
+button,select,input{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ef4a5f;outline-offset:3px}
+.mode-button{margin-left:auto;background:transparent;color:#a71930;border:1px solid #a71930;padding:10px 16px;font-weight:800;cursor:pointer;white-space:nowrap}
+#raceButton{margin-left:0;white-space:nowrap}
+.race-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.race-controls button,#rematch{font:700 clamp(12px,1.1vw,18px) Arial;padding:9px 12px;color:white;background:transparent;border:1px solid #aaa;cursor:pointer}
+#raceSwitch,#rematch{background:#a71930;border-color:#a71930}
+.rTeam h2 .team-name{font-size:1em;letter-spacing:-.045em}
+#race.strategy-ready{grid-template-columns:minmax(0,1fr) minmax(315px,32%);grid-template-rows:clamp(64px,9vh,98px) minmax(0,1fr) clamp(86px,12vh,130px);column-gap:18px}
+#race.strategy-ready>header,#race.strategy-ready>.rFooter{grid-column:1/-1}
+#race.strategy-ready .raceScene{grid-column:1;grid-row:2}
+#race.strategy-ready .strategy-panel{grid-column:2;grid-row:2}
+.strategy-panel{overflow:auto;background:#faf9f6;color:#161616;padding:clamp(12px,1.3vw,22px);align-self:stretch;font-size:clamp(12px,1.1vw,17px)}
+.strategy-panel h1{font-size:clamp(24px,2.3vw,39px);letter-spacing:-.045em;margin:4px 0 7px}
+.strategy-kicker{font-size:11px;font-weight:800;color:#a71930;letter-spacing:.08em;margin:0}
+.strategy-panel p{line-height:1.35;margin:6px 0 10px}
+.strategy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+.strategy-row label,.strategy-slider label{font-weight:700}
+.strategy-row select{width:61%;padding:6px;background:white;color:#161616;border:1px solid #aaa}
+.strategy-slider{margin:8px 0}
+.strategy-slider label,.strategy-slider div{display:flex;justify-content:space-between;gap:6px}
+.strategy-slider output{font-weight:800;color:#a71930;white-space:nowrap}
+.strategy-slider input{display:block;width:100%;margin:5px 0 3px;accent-color:#a71930}
+.strategy-slider div,.strategy-small{font-size:clamp(10px,.9vw,13px)}
+.anticipate{display:flex;gap:7px;align-items:center;margin:10px 0;font-weight:700}
+.anticipate input{accent-color:#a71930}
+.strategy-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.strategy-actions button{background:#a71930;color:white;border:1px solid #a71930;font-weight:800;padding:10px 6px;cursor:pointer}
+.strategy-actions button+button{background:white;color:#a71930}
+.strategy-panel details{margin-top:10px;font-size:12px;line-height:1.4}
+.strategy-panel summary{cursor:pointer;font-weight:bold}
+#strategyResult p{font-size:clamp(13px,1.1vw,19px)}
+#race.strategy-ready .raceMap{width:clamp(100px,13vw,210px)}
+#race.strategy-ready .raceTop{top:8px;left:8px;right:8px}
+#race.strategy-ready .raceSector{font-size:clamp(12px,1.2vw,20px)}
+@media(max-width:1050px){#race .rnote{display:none}.race-controls button{padding:6px;font-size:12px}.rbrand{font-size:25px}}
+@media(max-width:740px){
+ #race.strategy-ready{display:flex;flex-direction:column;overflow:auto;padding:0 9px;gap:8px}
+ #race.strategy-ready>header{flex-wrap:wrap;flex:none;min-height:74px;padding:8px 0}
+ #race.strategy-ready .raceScene{flex:none;height:245px}
+ #race.strategy-ready .strategy-panel{flex:none;overflow:visible;padding:14px}
+ #race.strategy-ready .rFooter{flex:none;min-height:95px}
+ .mode-button{font-size:11px;padding:6px}
+ #raceButton{font-size:11px;padding:6px}
+ #race .race-controls{gap:4px}
+ #race .race-controls button{font-size:10px;padding:5px}
+ #race .rbrand{font-size:20px}
+ #race .rsub{font-size:10px}
+ #race .rclock{font-size:22px}
+ #race .rTeam h2 .team-name{font-size:1em}
 }

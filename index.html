@@ -1,71 +1,22 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DR27 | Electronic CVT</title>
-  <link rel="stylesheet" href="strategy/style.css">
-</head>
-<body>
-  <header class="site-header">
-    <div class="brand">DR27 <span>Electronic CVT</span></div>
-    <a class="race-link" href="race2/index.html?race=1">Race 2 <small>DR27 vs. MOODOO →</small></a>
-  </header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">Badger Racing · University of Wisconsin–Madison</p>
-      <h1>Same car. Different strategy.</h1>
-      <p>Choose how the transmission responds to the terrain, then see what changes.</p>
-    </section>
-    <div class="challenge">
-      <section class="choices" aria-label="Strategy challenge">
-        <h2>Race 1 · Strategy challenge</h2>
-        <fieldset><legend>1. Pick the terrain</legend>
-          <label><input type="radio" name="course" value="straight" checked><span>Starting line<small>Get moving quickly.</small></span></label>
-          <label><input type="radio" name="course" value="hill"><span>Steep hill<small>Keep pulling uphill.</small></span></label>
-          <label><input type="radio" name="course" value="rough"><span>Long rough stretch<small>Keep the response smooth.</small></span></label>
-        </fieldset>
-        <fieldset><legend>2. Pick your strategy</legend>
-          <label><input type="radio" name="mode" value="acc" checked><span>Acceleration<small>Fast corrections.</small></span></label>
-          <label><input type="radio" name="mode" value="hill"><span>Hill climb<small>Use lower gearing under load.</small></span></label>
-          <label><input type="radio" name="mode" value="end"><span>Endurance<small>Fewer, gentler corrections.</small></span></label>
-        </fieldset>
-        <button id="run" class="primary" type="button">Run challenge <span aria-hidden="true">→</span></button>
-        <p class="hint">Try different strategies on the same terrain. There is no single best setting.</p>
-      </section>
-      <section class="result" aria-label="Challenge response">
-        <div class="result-heading"><div><p class="eyebrow" id="course-name">Starting line</p><h2 id="mode-name">Acceleration</h2></div><div id="time">0.0 / 12 s</div></div>
-        <p id="intent"></p>
-        <svg id="pulley" viewBox="0 0 440 190" role="img" aria-label="Schematic belt and two pulleys">
-          <path id="belt" fill="none" stroke="#282828" stroke-width="9"/>
-          <circle id="primary" cx="104" cy="85" r="28" fill="#d3d2cc" stroke="#353535" stroke-width="3"/>
-          <circle id="secondary" cx="336" cy="85" r="60" fill="#d3d2cc" stroke="#353535" stroke-width="3"/>
-          <circle cx="104" cy="85" r="9" fill="#a71930"/><circle cx="336" cy="85" r="9" fill="#a71930"/>
-          <text x="104" y="171" text-anchor="middle">Engine pulley</text><text x="336" y="171" text-anchor="middle">Wheel-side pulley</text>
-        </svg>
-        <div class="readings"><div><small>Engine speed</small><strong id="rpm">1,500 rpm</strong></div><div><small>Transmission ratio</small><strong id="ratio">3.30 : 1</strong></div></div>
-        <p class="state" id="state">Ready to start.</p>
-        <svg id="chart" viewBox="0 0 500 145" role="img" aria-label="Engine speed during the challenge">
-          <path d="M38 10V119H488" fill="none" stroke="#aaa"/>
-          <g font-size="12" fill="#555"><text x="2" y="18">3800</text><text x="2" y="119">1200</text><text x="38" y="140">0 s</text><text x="459" y="140">12 s</text></g>
-          <path id="target-line" fill="none" stroke="#777" stroke-dasharray="5 5"/><path id="trace" fill="none" stroke="#a71930" stroke-width="3"/>
-        </svg>
-        <p class="chart-key">Engine speed (red) · Desired engine speed (dashed)</p>
-        <div class="outcome"><p id="summary" role="status">Choose a strategy and run it to compare the results.</p><div id="comparison" hidden><table class="comparison-table"><caption>Same terrain, three strategies</caption><thead><tr><th scope="col">Strategy</th><th scope="col">Drive begins</th><th scope="col">Time changing ratio</th></tr></thead><tbody id="comparison-body"></tbody></table></div></div>
-        <p class="note">Educational control simulation. Not a prediction of speed, fuel use or lap time.</p>
-      </section>
-    </div>
-    <details class="engineering">
-      <summary>How it works / engineering details</summary>
-      <p>The controller compares engine speed with a desired speed. If the engine slows too far, it increases gear reduction. If the engine speeds up too far, it reduces gear reduction. The hardware is unchanged.</p>
-      <p>Engagement means the model begins transmitting drive. The example thresholds and controller settings are illustrative, not measured calibration.</p>
-      <table><thead><tr><th>Strategy</th><th>Engage (rpm)</th><th>Target (rpm)</th><th>Allowed variation (rpm)</th><th>Max ratio change per s</th></tr></thead><tbody id="settings"></tbody></table>
-      <p>RPM means engine revolutions per minute. The load profile is prescribed; after engagement, the modeled engine speed relaxes toward the profile plus a ratio-dependent correction. The pulley graphic uses a constant-length geometric belt, scaled for illustration. Higher ratio means greater torque multiplication and lower wheel speed at a given engine speed, ignoring losses.</p>
-      <p><a href="race2/index.html">Explore the full drivetrain and its exposed gears.</a> Race 2 uses a separate longitudinal vehicle model.</p>
-    </details>
-  </main>
-  <footer>DR27 · Baja SAE · Symposium demonstration <a href="race2/index.html">Explore the drivetrain →</a></footer>
-  <script src="strategy/model.js"></script>
-  <script src="strategy/app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DR27 | Electronic CVT</title><link rel="stylesheet" href="race2/exhibit.css"><link rel="stylesheet" href="strategy/style.css"></head><body><div id="exhibit"><header><div class="brand">DR27</div><div><h1>Electronic continuously variable transmission</h1><div class="school">University of Wisconsin–Madison · Badger Racing</div></div><button id="openStrategy" class="mode-button" type="button">Race 1</button><button id="raceButton" type="button">Race 2</button><div class="identity">BAJA SAE<br>Simulation</div></header><main><section class="course"><div class="world"><canvas id="world" aria-label="Vehicle traveling on a continuous off-road circuit"></canvas><div class="sceneHead"><b id="sector">Acceleration</b><span id="roadNote">Full throttle</span></div></div><aside class="trackside"><div class="readTop"><div class="speed"><label>Vehicle speed</label><b><span id="speed">0</span><small> mph</small></b></div><div><label>Grade</label><b id="slope">0°</b></div><div><label>Acceleration</label><b><span id="acceleration">0.0</span><small> g</small></b></div></div><div class="courseMid"><div class="map"><canvas id="map" aria-label="Course location"></canvas><div class="lap">Lap <span id="lap">01</span></div></div><div class="forces"><div class="frow"><span id="tractionLabel">Tire traction</span><b id="traction">0 N</b></div><div class="frow"><span id="hillLabel">Grade resistance</span><b id="hill">0 N</b></div><div class="frow"><span>Air drag</span><b id="air">0 N</b></div><div class="frow"><span>Rolling resistance</span><b id="rolling">0 N</b></div><div class="frow"><span>Braking</span><b id="brake">0 N</b></div></div></div><div class="axles"><div>Front axle load <b id="front">0 N</b></div><div>Rear axle load <b id="rear">0 N</b></div></div></aside></section><section class="mechanics"><div class="mechHead"><div class="mhead"><label>Engine speed / target</label><b><span id="engineRPM">1500</span> <small>/ <span id="targetRPM">3180</span> rpm</small></b></div><div class="mhead ratioHead"><div class="ratio"><label>CVT ratio</label><b id="ratioMain">3.80 : 1</b></div><div class="shift"><div id="shift">Holding ratio</div><div class="shiftDetail">Belt ΔT <b id="beltDiff">0 N</b></div></div></div><div class="mhead gearHead"><label>Wheel-shaft torque</label><b id="wheelTorque">0 N·m</b></div></div><div class="mechanicalDrawing"><canvas id="machine" aria-label="Full visible belt path, actuator and three-shaft gearbox"></canvas></div><div class="foot"><div class="fgroup"><div><label>Sheave travel</label><b id="travel">0.0 mm</b></div><div><label>Target travel</label><b id="travelTarget">0.0 mm</b></div><div><label>Shift velocity</label><b id="travelSpeed">0.0 mm/s</b></div><div><label>Engine torque</label><b id="engineTorque">0 N·m</b></div></div><div class="pulleyInfo"><div><h2>Primary pulley</h2><b id="primaryRPM">0 rpm</b><span id="primaryDetails">r = 0 mm · 0 N·m</span></div><div class="beltStats"><div><label>Belt speed</label><b id="beltSpeed">0 m/s</b></div><div><label>CVT output power</label><b id="enginePower">0.0 kW</b></div></div><div><h2>Secondary pulley</h2><b id="secondaryRPM">0 rpm</b><span id="secondaryDetails">r = 0 mm · 0 N·m</span></div></div><div class="gearInfo"><div><label>Torque at tires</label><b id="tractiveTorque">0 N·m</b></div><div><label>Tractive power</label><b id="wheelPower">0.0 kW</b></div></div></div></section></main></div><section id="race" hidden aria-label="Simulated head-to-head race"><header><div><div class="rbrand" id="raceTitle"><span>DR27</span> / MOODOO</div><div class="rsub" id="raceSubtitle">Electronic vs. mechanical CVT</div></div><div><div class="rclock"><span id="raceClock">0.0</span> s</div><div class="rsub">Gap <b id="raceGap">—</b></div></div><div class="rnote"><b id="raceCondition">Dry surface</b><br>Illustrative simulation<br>Not measured performance</div><div class="race-controls"><button id="raceFast" type="button" hidden>4× speed</button><button id="raceInstant" type="button" hidden>Result now</button><button id="raceSwitch" type="button">Race 2</button><button id="exitRace" type="button">Drivetrain</button></div></header><div class="raceScene"><canvas id="raceWorld" aria-label="Live race on the Baja off-road track"></canvas><div class="raceTop"><div><div class="raceSector" id="raceSector">Acceleration</div><div class="raceSector" id="raceSplit" hidden></div><div class="raceSector" id="replayFlag" hidden>FINISH REPLAY</div></div><div class="raceMap"><canvas id="raceMap"></canvas></div></div><div id="countdown" class="rOverlay"><b>3</b></div><div id="raceFinish" class="raceResult" hidden><strong id="winner"></strong><p id="finishTimes"></p><small id="returnIn"></small><div id="strategyResult" hidden><p id="bestResult" role="status"></p><button id="rematch" type="button">Adjust strategy / race again →</button></div></div></div><aside id="strategyPanel" class="strategy-panel" hidden>
+  <p class="strategy-kicker">RACE 1 · BEAT OUR eCVT</p>
+  <h1>You're the race engineer.</h1>
+  <p>Same car, same track. Change how your transmission shifts and challenge our reference controller.</p>
+  <form id="strategyForm">
+    <div class="strategy-row"><label for="courseChoice">Course</label><select id="courseChoice"><option value="sprint">Sprint · 18 m</option><option value="climb">Hill climb · 36 m</option><option value="circuit" selected>Full circuit · 209 m</option></select></div>
+    <div class="strategy-row"><label for="surfaceChoice">Surface</label><select id="surfaceChoice"><option value="dry">Dry</option><option value="loose">Loose</option><option value="firm">Firm</option></select></div>
+    <p id="courseDescription" class="strategy-small"></p>
+    <div class="strategy-row"><label for="presetChoice">Quick setup</label><select id="presetChoice"><option value="balanced">Reference settings</option><option value="sprint">Quick launch</option><option value="traction">Hill setup</option><option value="smooth">Smooth shifting</option><option value="custom">Custom</option></select></div>
+    <div class="strategy-slider"><label for="launch">Launch engine speed <output id="launchValue"></output></label><input id="launch" type="range" min="1800" max="2800" step="100" value="2200"><div><span>Drive earlier</span><span>Build more revs</span></div></div>
+    <div class="strategy-slider"><label for="target">Target engine speed <output id="targetValue"></output></label><input id="target" type="range" min="2400" max="3800" step="100" value="3000"><div><span>Lower revs</span><span>Higher revs</span></div></div>
+    <div class="strategy-slider"><label for="shiftRate">Shifting speed <output id="shiftValue"></output></label><input id="shiftRate" type="range" min="35" max="100" step="5" value="100"><div><span>Gentle</span><span>Fast</span></div></div>
+    <div class="strategy-slider"><label for="deadband">Reaction threshold <output id="deadbandValue"></output></label><input id="deadband" type="range" min="0" max="250" step="25" value="0"><div><span>Respond to small changes</span><span>Ignore small changes</span></div></div>
+    <label class="anticipate"><input id="anticipate" type="checkbox"> Look ahead at upcoming terrain</label>
+    <div class="strategy-actions"><button id="goRace" type="submit">Race now →</button><button id="instantStart" type="button">Instant result</button></div>
+  </form>
+  <details><summary>What am I changing?</summary><p>Launch speed sets when drive begins. Target speed sets the desired engine revs at full throttle. Shifting speed limits the requested actuator velocity; the physical motor limit still applies. Reaction threshold changes the RPM feedback deadband. Look-ahead adjusts the ratio command using upcoming course speed. Steering, braking, engine and vehicle are identical. The reference uses the existing 3,000 rpm tune.</p></details>
+  <p class="strategy-small">Illustrative simulation, not measured vehicle performance.</p>
+</aside><footer class="rFooter"><div class="rTeam"><div class="rname"><h2><span id="rPos0">01</span> <span class="team-name" id="teamName0">DR27</span></h2><label><span id="teamType0">Electronic CVT</span> · <span id="rTime0" class="rtime">0 m</span></label></div><div><label>Speed</label><b id="rSpeed0">0</b> <small>mph</small></div><div><label>Ratio</label><b id="rRatio0">3.80</b></div><div><label>Engine rpm</label><b id="rRPM0">1500</b></div><div class="progress"><i id="rProgress0"></i></div></div><div class="rTeam moo"><div class="rname"><h2><span id="rPos1">02</span> <span class="team-name" id="teamName1">MOODOO</span></h2><label><span id="teamType1">Mechanical CVT</span> · <span id="rTime1" class="rtime">0 m</span></label></div><div><label>Speed</label><b id="rSpeed1">0</b> <small>mph</small></div><div><label>Ratio</label><b id="rRatio1">3.80</b></div><div><label>Engine rpm</label><b id="rRPM1">1500</b></div><div class="progress"><i id="rProgress1"></i></div></div></footer></section><script src="race2/model.js"></script>
+<script src="strategy/model.js"></script>
+<script src="race2/render.js"></script>
+<script src="strategy/app.js"></script></body></html>

@@ -97,7 +97,7 @@
     let cam=add(base,add(mul(f,rearCam),add(mul(side,-3.45),[0,0,2.0]))),look=add(base,add(mul(f,.10),[0,0,.64])),forward=norm(sub(look,cam)),right=norm(cross(forward,[0,0,1])),up=cross(right,forward),focal=h*M.lerp(1.72,1.37,hillFocus),origin=[w*.55,h*M.lerp(.46,.44,hillFocus)];
 
     if(contest){
-      let delta=Math.abs(contest.cars[0].total-contest.cars[1].total),distance=5.8+Math.min(18,delta*.60),station=M.wrap(q.s),grade=Math.abs(road.grade),hill=M.smooth(grade/.45),gravel=M.rough(station),finish=M.smooth((q.total-(M.L-15))/12),start=1-M.smooth(q.total/12),sideView=Math.max(hill,finish,start*.65),behind=M.lerp(-.96,-.78,sideView),elevation=M.lerp(4.2,3.8,Math.max(hill,gravel*.75))+Math.min(4,delta*.20);
+      let delta=Math.abs(contest.cars[0].total-contest.cars[1].total),distance=5.8+Math.min(18,delta*.60),station=M.wrap(q.s),grade=Math.abs(road.grade),hill=M.smooth(grade/.45),gravel=M.rough(station),finish=M.smooth((q.total-((contest.distance||M.L)-15))/12),start=1-M.smooth(q.total/12),sideView=Math.max(hill,finish,start*.65),behind=M.lerp(-.96,-.78,sideView),elevation=M.lerp(4.2,3.8,Math.max(hill,gravel*.75))+Math.min(4,delta*.20);
       cam=add(base,add(mul(f,distance*behind),add(mul(side,-distance*.60),[0,0,elevation])));
       look=add(base,[0,0,.52]);
       forward=norm(sub(look,cam));
@@ -145,6 +145,14 @@
       zpoly([edge(a,d),edge(a,d+.45),edge(b,d+.45),edge(b,d)],(i+j)%2?'#252824':'#eeeae0')}
 
     if(contest){
+      if(contest.strategy && contest.distance<M.L){
+        const end=contest.distance;
+        for(let j=0;j<10;j++)for(let i=0;i<2;i++){
+          const a=M.road(end-.26+i*.26),b=M.road(end+i*.26),d=-2.25+j*.45;
+          const edge=(r,l)=>[r.x-r.ty*l,r.y+r.tx*l,r.z+.019];
+          zpoly([edge(a,d),edge(a,d+.45),edge(b,d+.45),edge(b,d)],(i+j)%2?'#252824':'#eeeae0');
+        }
+      }
       let rr=M.road(.4);
       for(let sig of [-1,1]){
         let edge=[rr.x-rr.ty*sig*2.42,rr.y+rr.tx*sig*2.42,rr.z],a=project(edge),b=project(add(edge,[0,0,1.7]));
@@ -179,7 +187,7 @@
     function drawCar(q,lane=0){
       let road=M.road(q.s);
       road={...road,x:road.x-road.ty*lane,y:road.y+road.tx*lane};
-      let moo=q.kind==='mechanical',frame=moo?'#232629':'#b51f32',highlight=moo?'#858785':'#e06b71';
+      let moo=q.kind==='mechanical',player=q.livery==='player',frame=moo?'#232629':player?'#31587d':'#b51f32',highlight=moo?'#858785':player?'#7aa8c7':'#e06b71';
 
       // Vehicle local coordinates: x forward, y left, z up. Procedural reconstruction, CAD hardpoint-derived track only.
       const t=[road.tx,road.ty,0],l=[-road.ty,road.tx,0];
@@ -324,8 +332,8 @@
       ct('f1','g-1');
 
       box(.02,0,-.015,2.05,.68,.045,['#50534e','#777a73','#383a36']);
-      for(let sig of [-1,1])face([[1.08,sig*.36,.02],[.44,sig*.36,.08],[.13,sig*.36,.35],[.65,sig*.36,.37]].map(v=>local(v)),moo?'#f4f1e6':sig<0?'#ae1f32':'#87172a',moo?'#373a36':'#752033');
-      face([[1.08,-.36,.02],[1.08,.36,.02],[.69,.36,.38],[.69,-.36,.38]].map(v=>local(v)),moo?'#f4f1e6':'#c12839',moo?'#343434':'#781826');
+      for(let sig of [-1,1])face([[1.08,sig*.36,.02],[.44,sig*.36,.08],[.13,sig*.36,.35],[.65,sig*.36,.37]].map(v=>local(v)),moo?'#f4f1e6':player?'#31587d':sig<0?'#ae1f32':'#87172a',moo?'#373a36':'#752033');
+      face([[1.08,-.36,.02],[1.08,.36,.02],[.69,.36,.38],[.69,-.36,.38]].map(v=>local(v)),moo?'#f4f1e6':player?'#31587d':'#c12839',moo?'#343434':'#781826');
       face([[-.42,-.35,.05],[-.42,.35,.05],[-.42,.32,.8],[-.42,-.32,.8]].map(v=>local(v)),'#b6b8b2','#555');
       box(-.78,0,.20,.48,.44,.38,['#343a36','#79817a','#626b64','#4b504d']);
       box(-.77,0,.42,.31,.28,.14,['#414842','#626a64','#4c554e']);
@@ -356,7 +364,7 @@
       // Fitted side skins, with a deliberately stylized black/white Moodoo livery.
       for(let sig of [-1,1]){
         let yy=sig*.367, panel=[[-.39,yy,.045],[.47,yy,.08],[.69,yy,.38],[.18,yy,.47],[-.35,yy,.47]];
-        face(panel.map(v=>local(v)),moo?'#f5f2e9':sig<0?'#a71930':'#8c1628','#242424');
+        face(panel.map(v=>local(v)),moo?'#f5f2e9':player?'#31587d':sig<0?'#a71930':'#8c1628','#242424');
         let yy2=yy+sig*.002;
         if(moo){
           for(let patch of [[[-.37,.08],[-.18,.07],[-.08,.18],[-.19,.29],[-.36,.26]],[[.35,.10],[.48,.11],[.64,.36],[.43,.36],[.31,.25]],[[-.23,.45],[-.08,.46],[.02,.32],[-.1,.27]]])face(patch.map(([x,z])=>local([x,yy2,z])),'#252729',null)}else{
@@ -365,7 +373,7 @@
         let a=project(local([-.04,yy+sig*.006,.33]));
         if(a){
           let size=Math.max(9,Math.min(27,focal/a[2]*.082));
-          draw.push({z:a[2]-.025,fn:()=>txt(g,moo?'MOODOO':'DR27',a[0],a[1],size,true,'center',moo?'#111':'#fff')})}}
+          draw.push({z:a[2]-.025,fn:()=>txt(g,moo?'MOODOO':player?'YOU':'DR27',a[0],a[1],size,true,'center',moo?'#111':'#fff')})}}
       // steering wheel and rear mechanical details
       let sw=local([.42,0,.54]);
       tube(local([.83,0,.17]),sw,.016,'#494c48','#aaa');
@@ -723,59 +731,100 @@
     for(let [id,v] of [['traction',r.drive],['hill',r.hill],['air',r.aero],['rolling',r.roll],['brake',r.brake]])val(id,Math.round(Math.abs(v))+' N')}
 
   let race=null,runNumber=0;
-
-  function startRace(){
-    if(race)return;
-    let condition=[1,.96,1.04][runNumber++%3];
-    let cars=[M.init('electronic',condition),M.init('mechanical',condition)];
-    cars[0].tune={rpm:3000};
-    cars[1].tune={mass:.72,spring:79.89,helix:40};
-    for(let c of cars)M.state(c,.001);
-    race={cars,condition,clock:-3,finish:[null,null],hist:[[[0,0]],[[0,0]]],resultClock:0,replay:[],frameCount:0};
+  const strategyUI=()=>Boolean($('strategyPanel'));
+  const labels=z=>z.strategy?['YOU','DR27']:['DR27','MOODOO'];
+  function updateMode(){
+    if(!strategyUI())return;
+    const strategy=Boolean(race?.strategy),ready=Boolean(race?.ready);
+    $('race').classList.toggle('strategy-ready',ready);
+    $('race').classList.toggle('strategy-race',strategy);
+    $('strategyPanel').hidden=!ready;
+    $('raceTitle').textContent=strategy?'YOU / DR27':'DR27 / MOODOO';
+    $('raceSubtitle').textContent=strategy?'Race 1 · Same car, different strategy':'Race 2 · Electronic vs. mechanical CVT';
+    $('teamName0').textContent=strategy?'YOU':'DR27';
+    $('teamName1').textContent=strategy?'DR27':'MOODOO';
+    $('teamType0').textContent=strategy?'Your eCVT strategy':'Electronic CVT';
+    $('teamType1').textContent=strategy?'Reference eCVT':'Mechanical CVT';
+    $('raceSwitch').textContent=strategy?'Race 2':'Race 1';
+    $('raceFast').hidden=!strategy||ready;
+    $('raceInstant').hidden=!strategy||ready;
+    $('raceFast').textContent='4× speed';
+    $('strategyResult').hidden=true;
+  }
+  function showRace(cars,condition,options={}){
+    for(const c of cars) M.state(c,.001);
+    race={cars,condition,clock:options.strategy?0:-3,finish:[null,null],
+      hist:[[[0,0]],[[0,0]]],resultClock:0,replay:[],frameCount:0,
+      distance:options.distance||M.L,strategy:!!options.strategy,ready:!!options.ready,
+      course:options.course,surface:options.surface,speed:1,reported:false};
     $('race').hidden=false;
     $('exhibit').style.visibility='hidden';
     $('raceFinish').hidden=true;
     cameraAngle=M.road(0).heading;
+    updateMode();
   }
-
+  function startRace(){
+    const condition=[1,.96,1.04][runNumber++%3];
+    const cars=[M.init('electronic',condition),M.init('mechanical',condition)];
+    cars[0].tune={rpm:3000};
+    cars[1].tune={mass:.72,spring:79.89,helix:40};
+    showRace(cars,condition);
+  }
+  function startStrategy(settings,course,surface,ready=false){
+    const S=window.StrategyRace,condition=S.SURFACES[surface];
+    const cars=S.createCars(S.normalize(settings),condition);
+    showRace(cars,condition,{strategy:true,ready,course,surface,distance:S.COURSES[course].distance});
+  }
   function endRace(){
     race=null;
     $('race').hidden=true;
     $('exhibit').style.visibility='';
     cameraAngle=M.road(q.s).heading;
+    updateMode();
   }
   $('raceButton').addEventListener('click',startRace);
-  window.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&race)endRace()});
-
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&race)endRace()});
+  function complete(z){return z.finish.every(v=>v!==null)||z.clock>=65}
   function advanceRace(dt){
-    if(!race)return;
-    let z=race;
-    if(z.clock<0){
-      z.clock+=dt;
+    if(!race||race.ready)return;
+    const z=race;
+    if(z.clock<0){z.clock+=dt;return}
+    if(complete(z)){
+      if(!z.strategy){z.resultClock+=dt;if(z.resultClock>=10)endRace()}
       return;
     }
-    if(z.finish.every(v=>v!==null)||z.clock>=65){
-      z.resultClock+=dt;
-      if(z.resultClock>=10)endRace();
-      return;
-    }z.clock+=dt;
+    z.clock+=dt;
     for(let i=0;i<2;i++){
       if(z.finish[i]!==null)continue;
       let c=z.cars[i],old=c.total;
       M.state(c,dt);
-      if(c.total>=M.L){
-        z.finish[i]=c.t-dt+(M.L-old)/(c.total-old)*dt;
-        c.s=M.L-.001;
-        c.total=M.L;
-        z.hist[i].push([M.L,z.finish[i]]);
+      if(c.total>=z.distance){
+        z.finish[i]=c.t-dt+(z.distance-old)/(c.total-old)*dt;
+        c.s=z.distance-.001;
+        c.total=z.distance;
+        z.hist[i].push([z.distance,z.finish[i]]);
       }else if(Math.floor(c.t*20)!==Math.floor((c.t-dt)*20))z.hist[i].push([c.total,c.t]);
     }
-    if(Math.floor(z.clock*30)!==Math.floor((z.clock-dt)*30)||z.finish.every(v=>v!==null)){
+    if(!z.strategy&&(Math.floor(z.clock*30)!==Math.floor((z.clock-dt)*30)||complete(z))){
       z.replay.push({clock:z.clock,cars:z.cars.map(c=>({...c,read:{...c.read}}))});
       if(z.replay.length>150)z.replay.shift();
-    }}
-
+    }
+  }
+  function instant(){
+    if(!race||!race.strategy||race.ready)return;
+    const z=race;
+    // The exact same fixed-step integration as the live race; no timing shortcut.
+    while(!complete(z))advanceRace(.001);
+    drawRace(.016);
+  }
+  if(strategyUI()){
+    window.ExhibitRace={startStrategy,startRace,endRace,instant,
+      speed:()=>{if(race&&race.strategy&&!race.ready){
+        race.speed=race.speed===1?4:1;
+        $('raceFast').textContent=race.speed===1?'4× speed':'1× speed';
+      }},
+      mode:()=>race?.strategy?'strategy':race?'mechanical':'drivetrain'};
+  }
   function crossing(hist,d){
     for(let i=1;i<hist.length;i++)if(hist[i][0]>=d){
       let a=hist[i-1],b=hist[i];
@@ -784,36 +833,45 @@
 
   function drawRace(dt){
     if(!race)return;
-    let z=race,ended=z.finish.every(v=>v!==null)||z.clock>=65,replaying=ended&&z.resultClock>=4&&z.replay.length>0,frame=replaying?z.replay[Math.min(z.replay.length-1,Math.floor((z.resultClock-4)*z.replay.length/6))]:null,cars=frame?frame.cars:z.cars,a=cars[0],b=cars[1],leader=ended&&!replaying&&z.finish.every(v=>v!==null)?(z.finish[0]<=z.finish[1]?0:1):a.total>=b.total?0:1,center={...cars[leader],s:M.wrap(Math.min(M.L-.001,(a.total+b.total)/2)),total:(a.total+b.total)/2};
+    let z=race,ended=complete(z),replaying=!z.strategy&&ended&&z.resultClock>=4&&z.replay.length>0,frame=replaying?z.replay[Math.min(z.replay.length-1,Math.floor((z.resultClock-4)*z.replay.length/6))]:null,cars=frame?frame.cars:z.cars,a=cars[0],b=cars[1],leader=ended&&!replaying&&z.finish.every(v=>v!==null)?(z.finish[0]<=z.finish[1]?0:1):a.total>=b.total?0:1,center={...cars[leader],s:M.wrap(Math.min(z.distance-.001,(a.total+b.total)/2)),total:(a.total+b.total)/2};
     view(center,dt,{...z,cars});
     $('replayFlag').hidden=!replaying;
     const fm=t=>t==null?'—':t.toFixed(2)+' s';
     $('raceClock').textContent=Math.max(0,frame?frame.clock:z.clock).toFixed(1);
-    $('raceSector').textContent=ended&&!replaying?'Finish':M.sector(center.s);
-    let gate=[54,157,M.L].filter(v=>Math.min(a.total,b.total)>=v).at(-1);
+    $('raceSector').textContent=z.ready?'Starting grid':ended&&!replaying?'Finish':M.sector(center.s);
+    let gate=[18,36,54,157,z.distance].filter((v,i,arr)=>v<=z.distance&&arr.indexOf(v)===i&&Math.min(a.total,b.total)>=v).sort((a,b)=>a-b).at(-1);
     $('raceSplit').hidden=gate===undefined||z.clock<0||ended&&!replaying;
     if(gate!==undefined){
       let x=crossing(z.hist[0],gate),y=crossing(z.hist[1],gate);
-      $('raceSplit').textContent='Split '+(gate===54?'1':gate===157?'2':'3')+' · '+(x<=y?'DR27':'MOODOO')+' −'+Math.abs(x-y).toFixed(2)+' s';
+      $('raceSplit').textContent='Split '+Math.round(gate)+' m · '+labels(z)[x<=y?0:1]+' −'+Math.abs(x-y).toFixed(2)+' s';
     }$('raceCondition').textContent=z.condition<1?'Loose surface':z.condition>1?'Firm surface':'Dry surface';
-    $('raceGap').textContent=z.clock<0?'—':(ended&&!replaying&&z.finish.every(v=>v!==null)?Math.abs(z.finish[0]-z.finish[1]):Math.max(0,cars[1-leader].t-crossing(z.hist[leader],cars[1-leader].total))).toFixed(2)+' s';
+    $('raceGap').textContent=z.ready||z.clock<0?'—':(ended&&!replaying&&z.finish.every(v=>v!==null)?Math.abs(z.finish[0]-z.finish[1]):Math.max(0,cars[1-leader].t-crossing(z.hist[leader],cars[1-leader].total))).toFixed(2)+' s';
     for(let i=0;i<2;i++){
       let c=cars[i];
       $('rSpeed'+i).textContent=Math.round(c.v*2.23694);
       $('rRatio'+i).textContent=c.R.toFixed(2);
       $('rRPM'+i).textContent=Math.round(c.read.rpm);
       $('rPos'+i).textContent=leader===i?'01':'02';
-      $('rProgress'+i).style.width=Math.min(100,c.total/M.L*100)+'%';
+      $('rProgress'+i).style.width=Math.min(100,c.total/z.distance*100)+'%';
       $('rTime'+i).textContent=!replaying&&z.finish[i]!==null?fm(z.finish[i]):Math.round(c.total)+' m';
     }
-    $('countdown').hidden=z.clock>=.7;
+    $('countdown').hidden=z.strategy||z.clock>=.7;
     $('countdown').textContent=z.clock<0?String(Math.ceil(-z.clock)):'GO';
     $('raceFinish').hidden=!ended||replaying;
     if(ended){
       let winner=z.finish[0]===null?1:z.finish[1]===null?0:z.finish[0]<=z.finish[1]?0:1;
-      $('winner').textContent=z.finish.every(v=>v===null)?'No finish':z.finish.every(v=>v!==null)&&Math.abs(z.finish[0]-z.finish[1])<.005?'Photo finish':winner===0?'DR27 wins':'MOODOO wins';
-      $('finishTimes').textContent='DR27  '+fm(z.finish[0])+'   /   MOODOO  '+fm(z.finish[1]);
-      $('returnIn').textContent='Finish replay follows';
+      $('winner').textContent=z.finish.every(v=>v===null)?'No finish':z.finish.every(v=>v!==null)&&Math.abs(z.finish[0]-z.finish[1])<.005?'Photo finish':labels(z)[winner]+' wins';
+      $('finishTimes').textContent=labels(z)[0]+'  '+fm(z.finish[0])+'   /   '+labels(z)[1]+'  '+fm(z.finish[1]);
+      $('returnIn').textContent=z.strategy?'Same vehicle and course; compare your time against the reference.':'Finish replay follows';
+      if(z.strategy&&strategyUI()){
+        $('raceFast').hidden=true;
+        $('raceInstant').hidden=true;
+        $('strategyResult').hidden=false;
+        if(!z.reported){
+          z.reported=true;
+          window.dispatchEvent(new CustomEvent('strategy-finish',{detail:{course:z.course,surface:z.surface,finish:[...z.finish]}}));
+        }
+      }
     }
 
     let {g,w,h}=canvas($('raceMap')),sc=Math.min((w-24)/86,(h-14)/39),ox=w/2-25*sc,oy=h/2+17*sc,pr=(x,y)=>[ox+x*sc,oy-y*sc];
@@ -827,15 +885,15 @@
     g.stroke();
     for(let i of [0,1]){
       let v=pr(...M.xy(cars[i].s));
-      circle(g,v[0],v[1]+(i?4:-4),5,i?'#f5f1e8':RED,'#101010',1.2)}}
+      circle(g,v[0],v[1]+(i?4:-4),5,z.strategy?(i?RED:'#6fa6d0'):(i?'#f5f1e8':RED),'#101010',1.2)}}
 
   let last=performance.now(),accum=0;
   function tick(now){
     let dt=Math.max(0,(now-last)/1000);
     last=now;
-    accum+=Math.min(dt,.25);
+    accum+=Math.min(dt,.25)*(race?.speed||1);
     let steps=0;
-    while(accum>=.001&&steps<250){
+    while(accum>=.001&&steps<1000){
       if(race)advanceRace(.001);
       else M.state(q,.001);
       accum-=.001;
