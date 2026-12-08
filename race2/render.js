@@ -488,6 +488,15 @@
       let v=Math.round(col*f.light);
       path(g,f.pts,`rgb(${v},${v+3},${v+1})`,null)}}
 
+  // Side elevation: actuator thrust is to the right. The belt-facing
+  // conical face extends farther toward the opposing sheave at the hub
+  // than at the outer rim. Reserve clearance to both stationary supports.
+  const actuatorOrigin=210, actuatorScale=2600;
+  function actuatorSheaveProfile(travel){
+    const x=actuatorOrigin+travel*actuatorScale, y=170;
+    return [[x+102,y-80],[x+119,y-52],[x+119,y+52],[x+102,y+80]];
+  }
+
   function machine(){
     const {g,w,h}=canvas($('machine'));
     if(w<10||h<10)return;
@@ -632,14 +641,14 @@
     for(let j=-1;j<25;j++){
       let x=197+j*lead+ph*lead;
       line(g,[x,AY-7],[x+lead*.7,AY+7],'#38443c',2)}g.restore();
-    let base=236,px=base+r.travel*1000*2.6,tgt=base+r.travelTarget*1000*2.6;
+    let base=actuatorOrigin,px=base+r.travel*actuatorScale,tgt=base+r.travelTarget*actuatorScale;
     rect(px-10,AY-40,25,80,'#a78248');
     cyl(px+15,AY,65,23);
     cyl(px+80,AY,12,60);
     rect(px+92,AY-52,10,104,'#aeb8ad');
-    path(g,[[px+102,AY-52],[px+119,AY-80],[px+119,AY+80],[px+102,AY+52]],steel(px+108,AY,38),'#45514a',1.2);
+    path(g,actuatorSheaveProfile(r.travel),steel(px+108,AY,38),'#45514a',1.2);
 
-    let end=base+M.stroke*1000*2.6;
+    let end=base+M.stroke*actuatorScale;
     line(g,[base,92],[end,92],INK,1.2);
     for(let x of [base,end])line(g,[x,85],[x,100],INK,1.2);
     line(g,[tgt,82],[tgt,103],INK,2);
@@ -932,7 +941,7 @@
         read();
         displayTime=now}}requestAnimationFrame(tick)}
   // Test-only interface; not a user control. The exhibit itself has no interaction.
-  if(location.hash==='#test')window.__DR27={race:()=>race,startRace,endRace,advanceRace:s=>{
+  if(location.hash==='#test')window.__DR27={race:()=>race,startRace,endRace,actuatorSheaveProfile,advanceRace:s=>{
       for(let i=0;i<Math.round(s*1000);i++)advanceRace(.001);
       return race},drawRace:()=>drawRace(.016),state:()=>q,advance:s=>{
       for(let i=0;i<Math.round(s*1000);i++)M.state(q,.001);

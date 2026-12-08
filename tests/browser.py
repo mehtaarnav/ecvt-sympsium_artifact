@@ -11,6 +11,18 @@ with sync_playwright() as p:
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(BASE+"/index.html#test")
         page.locator("#strategyPanel").wait_for(state="visible")
+        # The belt-facing cone must narrow toward the right, at every position.
+        # Check the same profile used by the renderer and its support clearance.
+        assert page.evaluate("""() => {
+          const travel = DR27.stroke;
+          return [0, travel/2, travel].every(x => {
+            const [a,b,c,d] = __DR27.actuatorSheaveProfile(x);
+            return a[0] === d[0] && b[0] === c[0] &&
+              b[0] > a[0] && b[1] > a[1] && c[1] < d[1] &&
+              b[0] < 386 && a[1] + d[1] === 340 &&
+              b[1] + c[1] === 340;
+          });
+        }""")
         page.locator("#courseChoice").select_option("sprint")
         page.locator("#presetChoice").select_option("traction")
         page.locator("#instantStart").click()
