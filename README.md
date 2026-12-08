@@ -1,36 +1,43 @@
 # DR27 eCVT symposium exhibit
 
-A browser project explaining how transmission software changes the behavior of a Baja SAE vehicle. No backend, build process, telemetry collection or external runtime dependencies.
+A dependency-free browser demonstration of transmission control for Baja SAE. Open `index.html` in Chrome or Edge after extracting the entire folder. The website also works on GitHub Pages without a build step.
 
-Open `index.html` in Chrome or Edge. Race 1 is an educational strategy exercise: pick terrain, pick a strategy and watch the pulley response. Race 2 starts the DR27/MOODOO race and returns to the full drivetrain exhibit after replay. Exit race or Escape returns early; Strategy goes home.
+## Experiences
+
+**Race 1 — strategy challenge.** Select terrain and a driving strategy. Run the 12-second control exercise, then compare the three strategies by when drive begins and how long the ratio changes. The pulley drawing has constant geometric belt length. Engineering settings and assumptions are expandable, not required to understand the exercise.
+
+**Race 2 — DR27 versus MOODOO.** Select Race 2 to open the head-to-head simulated race. It includes a countdown, terrain-dependent views, sector times, a finish replay and automatic return to the drivetrain display. Exit race or Escape returns early; Strategy returns to Race 1. The drivetrain has an exposed representative two-stage gearbox.
 
 ## Source map
 
-- `index.html`: challenge markup
-- `strategy/model.js`: control equations and example settings
-- `strategy/app.js`: interaction and animation
-- `strategy/style.css`: challenge layout
-- `race2/index.html`: drivetrain and race markup
-- `race2/model.js`: longitudinal vehicle and CVT calculations
-- `race2/render.js`: course, car, exposed gearbox and race rendering
-- `race2/exhibit.css`: exhibit layout
-- `race2/navigation.js`: entry, exit and return
-- `tests/smoke.js`: model sanity checks
+| File | Responsibility |
+| --- | --- |
+| index.html | Strategy challenge markup |
+| strategy/model.js | Control equations, example settings, belt geometry and summaries |
+| strategy/app.js | Animation, interaction and comparison |
+| strategy/style.css | Strategy layout |
+| race2/index.html | Drivetrain and race markup |
+| race2/model.js | Longitudinal vehicle and CVT calculations |
+| race2/render.js | Course, vehicle, exposed gearbox and race rendering |
+| race2/exhibit.css | Exhibit layout |
+| race2/navigation.js | Entry, exit and return |
+| tests/smoke.js | Numerical and disclosure-pattern regression |
+| tests/browser.py | Multi-page browser regression |
 
-Run `node tests/smoke.js` using Node 22 or later. A local server is optional: `python -m http.server 8000`.
+No backend, telemetry collection or runtime packages. For local development, run `python -m http.server 8000` and open http://localhost:8000. Use `node tests/smoke.js` with Node 22 for numerical checks; add `--endurance` for a simulated hour. Browser tests require Python Playwright and a Chromium installation; these are development-only dependencies.
 
 ## Model scope
 
-Race 1 is a first-order engine-speed response with bounded ratio commands. Target, allowed variation and command rate are retained from the earlier demo. Engagement thresholds are new illustrative values, not measured calibration. Race 1 is not a vehicle-performance race and has no validated winner, fuel consumption or elapsed lap time.
+Race 1 is a first-order engine-speed response with bounded ratio commands. Target speed, allowed variation and rate are retained from the earlier demonstration. Engagement thresholds are illustrative, not measured calibration. The prescribed response profiles do not predict vehicle speed, fuel use or lap time. Comparison values report the simulated engagement threshold and actual duration of ratio movement, not an overall winner.
 
-Race 2 preserves the corrected exposed-gearbox candidate's physics and rendering. It uses a common representative vehicle, engine and course, with different CVT actuation models. The mechanical CVT is GX9-inspired, not experimentally validated. MOODOO is a stylized homage, not verified CAD. Gear tooth geometry is representative; actual design tooth counts are not included. Outcomes are illustrative.
+Race 2 preserves the corrected exposed-gearbox candidate's longitudinal model and rendering. Both competitors use representative vehicle, engine and course parameters with different CVT actuation laws. The mechanical CVT is GX9-inspired, not experimentally validated. MOODOO is a stylized homage, not verified CAD. Race outcomes cannot establish real-world superiority. Tooth counts and illustrated geometry are representative. The public source must not contain actual design tooth counts or private CAD.
 
-References: Sean Skinner, WVU (2020), https://researchrepository.wvu.edu/etd/7590/ ; Chludzinski and Solomon (2025), https://doi.org/10.18260/1-2--54682 . These references do not validate this implementation.
+Reference: Sean Skinner, WVU (2020), https://researchrepository.wvu.edu/etd/7590/ . This reference does not validate this implementation.
 
-## Release status
+## Verification and release
 
-Integration branch for review; no Pages deployment. Before release, review all publicly embedded engineering values, run browser regression across desktop and mobile sizes, and test the presentation laptop. Browser source is public to visitors.
+The final strategy source was matched to the committed Git blob hashes. Nine numerical strategy cases (2,169 belt geometry samples) passed. A reconstructed inline Chromium check exercised all nine strategy interactions at each of 1920×1080, 1366×768 and 390×844. It also verified countdown, finish, replay, automatic return, button exit and Escape on the matching Race 2 sources; no page errors occurred. The dry-race finish times were 35.128454 s (DR27) and 35.078907 s (MOODOO). These differences are below the model's uncertainty.
 
-### Integration checks (8 December 2026)
+The local test browser blocks file and HTTP navigation by administrator policy. Relative links were checked, but true multi-page navigation requires the browser CI job or a normal presentation machine. A full one-hour real-time laptop test and team approval of the embedded public parameters remain separate release checks. The automated disclosure-pattern scan is not a comprehensive IP clearance.
 
-Committed source was read back and parsed. All nine strategy combinations and both five-second race-model smoke cases passed. Whitespace formatting of the race model was checked by comparing identical full states after 50,000 steps for each vehicle. A locally reconstructed, inline Chromium version of the Race 2 page passed Exit race and Escape checks at 1920×1080, 1366×768 and 390×844 without header overflow or page errors. Direct local HTTP navigation was blocked by the test environment; full multi-page navigation and strategy UI still require browser regression. No claim of a complete release test.
+Deployment is separate from source review. The repository is public; do not commit confidential engineering values, even on a branch.
