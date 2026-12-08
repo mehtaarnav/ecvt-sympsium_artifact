@@ -54,7 +54,8 @@ function run() {
     else {
       byId('run').disabled = false;
       const engagement = result.engagementTime === null ? 'Did not engage' : 'Drive began at '+result.engagementTime.toFixed(1)+' s';
-      byId('summary').textContent = engagement+'. Total gear-ratio movement: '+result.totalMovement.toFixed(2)+'. Try another strategy to see what changes.';
+      const adjusting = result.samples.slice(0,-1).filter(s => s.command !== 0).length * model.DT;
+      byId('summary').textContent = engagement+'. The controller requested adjustments for '+adjusting.toFixed(1)+' s. Try another strategy on the same terrain.';
     }
   }
   requestAnimationFrame(frame);
